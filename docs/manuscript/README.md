@@ -3,19 +3,19 @@
 Manuscript source for **The Spy Who Loved Me: LIPARUS — Special-Agent
 Mission Software**, a PROJECT BOND film package.
 
-## Section files
+## Sections
 
 | File | Role |
 |---|---|
-| `00_abstract.md` | Abstract with live result tokens |
-| `01_introduction.md` | Film context + package structure |
-| `02_methodology.md` | Algorithms: detector, TMA/EKF, acoustics, beamforming, capture, vehicle + hull forensics |
-| `03_results.md` | Measured results + all five figures |
-| `04_conclusion.md` | Summary |
-| `05_experimental_setup.md` | Canonical scenarios + mission identity |
-| `06_reproducibility.md` | Determinism, seeding, regeneration |
-| `07_scope_and_related_work.md` | Scope + scholarly references |
-| `99_references.md` | Bibliography |
+| [`00_abstract.md`](00_abstract.md) | Abstract with live result tokens |
+| [`01_introduction.md`](01_introduction.md) | Film context + package structure |
+| [`02_methodology.md`](02_methodology.md) | Algorithms: detector, TMA/EKF, acoustics, beamforming, capture, vehicle + hull forensics |
+| [`03_results.md`](03_results.md) | Measured results + all five figures |
+| [`04_conclusion.md`](04_conclusion.md) | Summary |
+| [`05_experimental_setup.md`](05_experimental_setup.md) | Canonical scenarios + mission identity |
+| [`06_reproducibility.md`](06_reproducibility.md) | Determinism, seeding, regeneration |
+| [`07_scope_and_related_work.md`](07_scope_and_related_work.md) | Scope + scholarly references |
+| [`99_references.md`](99_references.md) | Bibliography |
 
 ## Token protocol
 
@@ -32,6 +32,22 @@ uv run python scripts/z_generate_manuscript_variables.py
 The live cross-reference test
 (`tests/test_manuscript_variables.py`) asserts that every `{{TOKEN}}` in the
 numbered sections exists in `generate_variables()`.
+
+## Render
+
+Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+
+```bash
+cd docs/manuscript
+pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
+  --metadata-file=config.yaml \
+  --citeproc --bibliography=references.bib \
+  [0-9][0-9]_*.md -o working-draft.pdf
+```
+
+Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
+`config.yaml` and `references.bib` in this directory. Output:
+`docs/manuscript/working-draft.pdf`.
 
 ## Figures
 
