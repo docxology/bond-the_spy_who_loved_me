@@ -101,7 +101,7 @@ class TestDocumentationScanSetIsReal:
             "docs/README.md",
             "experiment_plan.yaml",
             "domain_profile.yaml",
-            "manuscript/layer_contract.yaml",
+            "docs/manuscript/layer_contract.yaml",
             ".agents/skills/the-spy-who-loved-me/SKILL.md",
         ):
             assert required in names, f"{required} is not in the documentation scan set"
@@ -115,7 +115,7 @@ class TestVersionIsDeclaredOnce:
     """One version, ten declaration sites, now cross-checked.
 
     ``pyproject.toml`` is the authority. Everything else mirrors it, and
-    ``manuscript/06_reproducibility.md`` presents ``mission.PACKAGE_VERSION``
+    ``docs/manuscript/06_reproducibility.md`` presents ``mission.PACKAGE_VERSION``
     and the ``{{LIPARUS_VERSION}}`` token (which comes from
     ``manuscript/config.yaml``) as the same figure — so they must be.
     """
@@ -128,13 +128,13 @@ class TestVersionIsDeclaredOnce:
 
     def test_every_declaration_site_agrees(self) -> None:
         expected = self._authoritative()
-        config = yaml.safe_load((PACKAGE_ROOT / "manuscript" / "config.yaml").read_text())
+        config = yaml.safe_load((PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml").read_text())
         codemeta = json.loads((PACKAGE_ROOT / "codemeta.json").read_text())
         zenodo = json.loads((PACKAGE_ROOT / ".zenodo.json").read_text())
         citation = yaml.safe_load((PACKAGE_ROOT / "CITATION.cff").read_text())
-        example = yaml.safe_load((PACKAGE_ROOT / "manuscript" / "config.yaml.example").read_text())
+        example = yaml.safe_load((PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml.example").read_text())
         skill = (PACKAGE_ROOT / ".agents/skills/the-spy-who-loved-me/SKILL.md").read_text()
-        m_agents = (PACKAGE_ROOT / "manuscript" / "AGENTS.md").read_text()
+        m_agents = (PACKAGE_ROOT / "docs" / "manuscript" / "AGENTS.md").read_text()
 
         def _frontmatter_version(text: str) -> str:
             # A frontmatter ``version`` line, quoted or bare. Split on the
@@ -153,16 +153,16 @@ class TestVersionIsDeclaredOnce:
         declared = {
             "pyproject.toml [project] version": expected,
             "mission.PACKAGE_VERSION": PACKAGE_VERSION,
-            "manuscript/config.yaml paper.version": str(config["paper"]["version"]),
-            "manuscript/config.yaml mission.package_version": str(
+            "docs/manuscript/config.yaml paper.version": str(config["paper"]["version"]),
+            "docs/manuscript/config.yaml mission.package_version": str(
                 config["mission"]["package_version"]
             ),
             "codemeta.json version": str(codemeta["version"]),
             ".zenodo.json version": str(zenodo["version"]),
             "CITATION.cff version": str(citation["version"]),
-            "manuscript/config.yaml.example paper.version": str(example["paper"]["version"]),
+            "docs/manuscript/config.yaml.example paper.version": str(example["paper"]["version"]),
             ".agents/.../SKILL.md version": _frontmatter_version(skill),
-            "manuscript/AGENTS.md version": _frontmatter_version(m_agents),
+            "docs/manuscript/AGENTS.md version": _frontmatter_version(m_agents),
         }
         assert len(declared) >= 9
         disagreeing = {k: v for k, v in declared.items() if v != expected}
@@ -179,7 +179,7 @@ class TestLayerContract:
     """
 
     def _contract(self) -> dict[str, list[str]]:
-        data = yaml.safe_load((PACKAGE_ROOT / "manuscript" / "layer_contract.yaml").read_text())
+        data = yaml.safe_load((PACKAGE_ROOT / "docs" / "manuscript" / "layer_contract.yaml").read_text())
         assert isinstance(data, dict) and data
         return data
 
@@ -270,7 +270,7 @@ class TestFigureRegistries:
     def test_every_manuscript_figure_reference_is_produced(self) -> None:
         """Prose may only point at a figure the code renders."""
         referenced = set()
-        for section in sorted((PACKAGE_ROOT / "manuscript").glob("[0-9][0-9]_*.md")):
+        for section in sorted((PACKAGE_ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md")):
             text = section.read_text(encoding="utf-8")
             referenced |= set(re.findall(r"output/figures/([a-z_]+)\.png", text))
         assert referenced, "no figure references found in the manuscript"
@@ -321,7 +321,7 @@ class TestNoFabricatedPublicationIdentity:
         assert hits, "no document names the package's own repository"
 
     def test_config_still_records_the_honest_position(self) -> None:
-        config = (PACKAGE_ROOT / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+        config = (PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml").read_text(encoding="utf-8")
         assert "only git remote is this package's own repository" in config
         assert "No DOI has been minted" in config
 

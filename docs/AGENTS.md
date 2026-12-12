@@ -60,7 +60,7 @@ simply find nothing rather than raise.
 
 ## The layer contract
 
-`manuscript/layer_contract.yaml` is the machine-readable version. In prose:
+`docs/manuscript/layer_contract.yaml` is the machine-readable version. In prose:
 
 - The **six concept modules** plus `scenario.py` are pure. They import numpy
   and the standard library and nothing else from this repository's world —
@@ -69,7 +69,7 @@ simply find nothing rather than raise.
 - **`mission.py` alone** imports `bond_api`. It is the only file that knows
   a protocol exists.
 - **`manuscript_variables.py`** imports `scenario` and reads
-  `manuscript/config.yaml` and `pyproject.toml`. It computes no domain math
+  `docs/manuscript/config.yaml` and `pyproject.toml`. It computes no domain math
   of its own.
 - **`scripts/`** import from `src/` and print. No math.
 
@@ -79,7 +79,7 @@ Verify the contract holds:
 uv run pytest tests/test_repo_contracts.py::TestLayerContract -v
 ```
 
-`TestLayerContract` parses `manuscript/layer_contract.yaml` and checks that
+`TestLayerContract` parses `docs/manuscript/layer_contract.yaml` and checks that
 every listed path exists, that every module under `src/` and `scripts/` is
 covered by exactly one section, that no pure-core file imports `bond_api` or
 `infrastructure`, that the set of `bond_api` importers is within the declared

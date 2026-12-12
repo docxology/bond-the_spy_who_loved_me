@@ -43,8 +43,9 @@ pure core imports the protocol.
 | [`../STANDALONE.md`](../STANDALONE.md) | Running this package outside the BOND suite |
 | [`../src/AGENTS.md`](../src/AGENTS.md), [`../src/STYLE.md`](../src/STYLE.md) | Source-tree conventions |
 | [`../scripts/AGENTS.md`](../scripts/AGENTS.md) | Thin-orchestrator rules for the CLIs |
-| [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md), [`../manuscript/SYNTAX.md`](../manuscript/SYNTAX.md) | Manuscript authoring: token protocol, figure labels, citation syntax |
-| [`../manuscript/layer_contract.yaml`](../manuscript/layer_contract.yaml) | Machine-readable statement of which module may import what |
+| [`manuscript/AGENTS.md`](manuscript/AGENTS.md), [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md) | Manuscript authoring: token protocol, figure labels, citation syntax |
+| [`manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml) | Machine-readable statement of which module may import what |
+| [`manuscript/MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) | Publication boundary and evidence scope of the manuscript |
 
 ## Verification
 
@@ -66,7 +67,7 @@ that actually runs.
 
 This package was scaffolded from the repository's generic code-project
 exemplar and then rewritten for its own domain. That lineage is why the
-directory shapes (`src/`, `scripts/`, `tests/`, `manuscript/`, `docs/`) match
+directory shapes (`src/`, `scripts/`, `tests/`, `docs/manuscript/`, `docs/`) match
 the other BOND packages.
 
 No exemplar code remains — but exemplar *prose* did, for longer than anyone

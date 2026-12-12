@@ -48,3 +48,11 @@ numbered sections exists in `generate_variables()`.
 `config.yaml` holds the LIPARUS identity (title, version, codename, seed)
 consumed by the variable hydration and publication metadata. The tree carries
 no DOI, so no DOI fields are present.
+
+## Generated output and fixture roles
+
+`output/manuscript/` is the generated render target: the token-hydrated copies
+written by `scripts/z_generate_manuscript_variables.py`. It is git-ignored,
+regenerable output and never a source copy — edit the sections here, not there.
+This repository carries no `_template_resources/` or other fixture manuscript
+tree.

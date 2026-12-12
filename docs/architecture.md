@@ -137,7 +137,7 @@ parameter edit cannot leave the manuscript describing a different
 experiment.
 
 **`manuscript_variables.py`** turns metrics into `{{TOKEN}}` strings. It
-loads `manuscript/config.yaml` for identity fields, calls `run_canonical()`
+loads `docs/manuscript/config.yaml` for identity fields, calls `run_canonical()`
 for measurements, and reads `[tool.coverage.report] fail_under` out of
 `pyproject.toml` via `coverage_floor_pct()` so the coverage figure quoted in
 prose is the enforced one. `resolve_manuscript_tree` copies each `NN_*.md`
@@ -191,5 +191,5 @@ fleet may invoke directly. Registration happens on import, so importing
 
 The layer contract above is enforced by
 `tests/test_repo_contracts.py::TestLayerContract`, which reads
-`manuscript/layer_contract.yaml`. Before that test existed, no script, test
+`docs/manuscript/layer_contract.yaml`. Before that test existed, no script, test
 or hook read the file at all.

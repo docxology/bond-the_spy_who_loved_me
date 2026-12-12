@@ -86,7 +86,7 @@ sum for the phases that ran, that an aborted run reports less, and that two
 very different submarines report the same — the properties that are actually
 true of it.
 
-**A gate nothing runs.** `manuscript/layer_contract.yaml` was documented as
+**A gate nothing runs.** `docs/manuscript/layer_contract.yaml` was documented as
 the machine-readable import contract and was read by no script, test or hook.
 `tests/test_repo_contracts.py` reads it now, along with the version
 declarations, the figure registries, and the documentation-lineage scan whose
@@ -108,14 +108,14 @@ and watch it go red.
 | `test_hull_forensics.py` | Hoop stress; long-cylinder buckling; yield pressure; collapse pressure taking the governing minimum in both regimes; collapse depth; safety factor; ballast volume sign convention; input validation |
 | `test_scenario.py` | The canonical run being complete, deterministic, and seeded; reported setup parameters re-derived from measured output rather than restated; derived SNR and scan step; **the provenance input hash moving when any canonical parameter moves, and covering every scenario constant** |
 | `test_mission.py` | The frozen `bond_api.MissionProvider` lifecycle; runtime-checkable protocol conformance; deterministic results; gadget registration and lookup through `GadgetRegistry` |
-| `test_manuscript_variables.py` | Config loading and its two rejection paths; the live token cross-reference over `manuscript/[0-9]*.md`; strict and non-strict tree resolution; the coverage floor matching `pyproject.toml`; each strict output guard firing, via a pure predicate rather than a substituted dependency; **the persisted variable map being identical across regenerations, and carrying no wall-clock value under any name** |
+| `test_manuscript_variables.py` | Config loading and its two rejection paths; the live token cross-reference over `docs/manuscript/[0-9]*.md`; strict and non-strict tree resolution; the coverage floor matching `pyproject.toml`; each strict output guard firing, via a pure predicate rather than a substituted dependency; **the persisted variable map being identical across regenerations, and carrying no wall-clock value under any name** |
 | `test_figures.py` | All five figures rendering to non-empty files; the capture-feasibility colour branches for all three fit classes |
 | `test_scripts_smoke.py` | The thin CLIs run as subprocesses with `sys.executable`, exit zero, and write the artefacts they claim to |
-| `test_repo_contracts.py` | **The documentation against the package**: one version across ten declaration sites; the layer contract in `manuscript/layer_contract.yaml` actually enforced; the figure registries equal to `build_all_figures()`; no fabricated publication identity in any document; no exemplar boilerplate; `AGENTS.md`'s hardcoded scenario numbers equal to the canonical run; the claim ledger pointing at files and symbols that exist |
+| `test_repo_contracts.py` | **The documentation against the package**: one version across ten declaration sites; the layer contract in `docs/manuscript/layer_contract.yaml` actually enforced; the figure registries equal to `build_all_figures()`; no fabricated publication identity in any document; no exemplar boilerplate; `AGENTS.md`'s hardcoded scenario numbers equal to the canonical run; the claim ledger pointing at files and symbols that exist |
 
 ## The live cross-reference
 
-`test_manuscript_variables.py` scans every `manuscript/[0-9]*.md` for
+`test_manuscript_variables.py` scans every `docs/manuscript/[0-9]*.md` for
 `{{TOKEN}}` patterns and asserts each one has a key in
 `generate_variables()`. This is what makes "no hand-authored metrics" an
 enforced property rather than a convention: prose can only quote a number

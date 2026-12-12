@@ -7,7 +7,7 @@ version: "0.1.0"
 # Manuscript (`projects/working/bond/the_spy_who_loved_me/manuscript/`)
 
 Operational rules for the LIPARUS manuscript. Repository-wide agent rules live
-in [`../docs/agent_instructions.md`](../docs/agent_instructions.md).
+in [`../agent_instructions.md`](../agent_instructions.md).
 
 ## File roles
 

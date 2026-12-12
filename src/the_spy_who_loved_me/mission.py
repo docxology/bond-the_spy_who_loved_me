@@ -43,7 +43,7 @@ from .vehicle_forensics import assess_conversion
 
 __all__ = ["GADGETS", "MissionProvider"]
 
-#: Package identity mirroring ``manuscript/config.yaml``.
+#: Package identity mirroring ``docs/manuscript/config.yaml``.
 PACKAGE_VERSION = "0.1.0"
 CODENAME = "LIPARUS"
 FILM = "the_spy_who_loved_me"

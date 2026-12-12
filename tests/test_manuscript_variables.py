@@ -19,7 +19,7 @@ from the_spy_who_loved_me.manuscript_variables import (
 )
 from the_spy_who_loved_me.scenario import run_canonical
 
-_MANUSCRIPT = PACKAGE_ROOT / "manuscript"
+_MANUSCRIPT = PACKAGE_ROOT / "docs" / "manuscript"
 _TOKEN_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 
 

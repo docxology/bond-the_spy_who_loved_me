@@ -54,7 +54,7 @@ expose them.
 | Support module | What it does |
 |---|---|
 | `src/the_spy_who_loved_me/scenario.py` | The canonical parameter set and `run_canonical()`, the one metric factory both the mission adapter and the manuscript consume — so an outcome and a printed number cannot disagree |
-| `src/the_spy_who_loved_me/manuscript_variables.py` | Hydrates every manuscript `{{TOKEN}}` from live metrics, `manuscript/config.yaml`, and the coverage floor in `pyproject.toml` |
+| `src/the_spy_who_loved_me/manuscript_variables.py` | Hydrates every manuscript `{{TOKEN}}` from live metrics, `docs/manuscript/config.yaml`, and the coverage floor in `pyproject.toml` |
 | `src/the_spy_who_loved_me/figures/plots.py` | Five deterministic matplotlib figures |
 | `src/the_spy_who_loved_me/mission.py` | The frozen `bond_api.MissionProvider` adapter + `GADGETS` registry |
 
@@ -62,7 +62,7 @@ Everything is deterministic (fixed seeds, no mock framework, no dependency
 substitution). Every number in the manuscript arrives as a `{{TOKEN}}` from a
 live run rather than being typed into prose — with one reported quantity, the
 capture timeline, being a **declared constant** rather than a measurement.
-`manuscript/03_results.md` says so where it appears, and
+`docs/manuscript/03_results.md` says so where it appears, and
 `tests/test_tanker_capture.py::TestReportedTimeIsASchedule` pins it as a
 schedule rather than pinning its total.
 
@@ -99,7 +99,7 @@ uv run python scripts/z_generate_manuscript_variables.py   # hydrate manuscript 
 src/the_spy_who_loved_me/     # domain core + manuscript_variables + mission
 scripts/                      # thin CLIs (mission phases, figures, manuscript vars)
 tests/                        # deterministic, zero-mock test suite
-manuscript/                   # config.yaml + numbered sections (LIPARUS identity)
+docs/manuscript/              # config.yaml + numbered sections (LIPARUS identity)
 output/                       # regenerable figures/data (git-ignored)
 ```
 
@@ -113,7 +113,7 @@ uv run mypy src/
 
 `tests/test_repo_contracts.py` runs with the suite and holds the
 documentation to the package: one version across every declaration site, the
-layer contract in `manuscript/layer_contract.yaml` actually enforced, the
+layer contract in `docs/manuscript/layer_contract.yaml` actually enforced, the
 figure registries equal to what `build_all_figures()` produces, no fabricated
 publication identity, no leftover exemplar boilerplate, and `AGENTS.md`'s
 hardcoded scenario numbers equal to the canonical run.
@@ -135,5 +135,5 @@ than a package failure; re-run with the sandbox disabled.
 | [`AGENTS.md`](AGENTS.md) | Package identity and the full layer contract |
 | [`TODO.md`](TODO.md) | Remaining work and declared integration points |
 | [`STANDALONE.md`](STANDALONE.md) | Running this package outside the BOND suite |
-| [`docs/`](docs/) | Agent instructions, module-by-module architecture, testing doctrine |
-| [`manuscript/`](manuscript/) | Manuscript sources, token protocol, figure registry |
+| [`docs/README.md`](docs/README.md) | Agent instructions, module-by-module architecture, testing doctrine |
+| [`docs/manuscript/`](docs/manuscript/) | Manuscript sources, token protocol, figure registry |

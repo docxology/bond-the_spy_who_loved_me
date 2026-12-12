@@ -1,7 +1,7 @@
 """LIPARUS manuscript variable hydration.
 
-Every ``{{TOKEN}}`` in ``manuscript/[0-9]*.md`` resolves through
-:func:`generate_variables`, which reads ``manuscript/config.yaml`` plus the
+Every ``{{TOKEN}}`` in ``docs/manuscript/[0-9]*.md`` resolves through
+:func:`generate_variables`, which reads ``docs/manuscript/config.yaml`` plus the
 live canonical metrics from :func:`the_spy_who_loved_me.scenario.run_canonical`.
 No result number is hand-authored in prose — it flows through this module from
 an actual deterministic algorithm run, so the manuscript cannot drift from
@@ -36,7 +36,7 @@ __all__ = [
 ]
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml"
 DEFAULT_PYPROJECT_PATH = PACKAGE_ROOT / "pyproject.toml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
@@ -46,7 +46,7 @@ NUM_CONCEPT_MODULES = 6
 
 
 def load_manuscript_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """Load and validate ``manuscript/config.yaml`` (or an explicit path)."""
+    """Load and validate ``docs/manuscript/config.yaml`` (or an explicit path)."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     if not path.is_file():
         raise FileNotFoundError(f"manuscript config not found: {path}")
@@ -113,7 +113,7 @@ def generate_variables(
     """Compute the ``{{TOKEN}}`` → value mapping for the manuscript.
 
     Args:
-        config_path: Override for ``manuscript/config.yaml``.
+        config_path: Override for ``docs/manuscript/config.yaml``.
         require_outputs: When True (default), the deterministic canonical
             metrics must be non-degenerate — a strict gate so the manuscript
             never renders with placeholder numbers.
@@ -221,7 +221,7 @@ def resolve_manuscript_tree(
     ``{{TOKEN}}`` fails so the manuscript can never render with raw braces.
     """
     manuscript_dir = (
-        Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "manuscript"
+        Path(manuscript_dir) if manuscript_dir is not None else PACKAGE_ROOT / "docs" / "manuscript"
     )
     output_dir = (
         Path(output_dir) if output_dir is not None else PACKAGE_ROOT / "output" / "manuscript"
