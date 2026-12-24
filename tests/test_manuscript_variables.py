@@ -111,6 +111,20 @@ class TestResolveTree:
         )
         assert (out / "00_bad.md").read_text(encoding="utf-8") == "leftover {{NOT_A_TOKEN}} here\n"
 
+    def test_rendered_tree_rewrites_figure_links(self, tmp_path: Path) -> None:
+        """Source-relative figure links are rewritten to the rendered tree.
+
+        ``docs/manuscript/03_results.md`` points at ``../../output/figures/``
+        so the links resolve from the source tree. The rendered copy lands in
+        ``output/manuscript/``, one level below ``output/``, so the same link
+        must become ``../figures/``.
+        """
+        out, resolved = resolve_manuscript_tree(generate_variables(), output_dir=tmp_path / "ms")
+        assert resolved
+        results = (out / "03_results.md").read_text(encoding="utf-8")
+        assert "../../output/figures/" not in results
+        assert "../figures/" in results
+
 
 def test_config_is_valid_yaml_mapping() -> None:
     with open(_MANUSCRIPT / "config.yaml", encoding="utf-8") as f:

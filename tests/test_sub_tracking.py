@@ -277,8 +277,18 @@ class TestCoarseSearchEnvelope:
         sim = simulate_target_track(600.0, 10.0, 25.0, 90.0, 0.5, seed=11)
         with pytest.raises(ValueError, match="must be > 0"):
             estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, range_step_m=0.0)
+        with pytest.raises(ValueError, match="must be > 0"):
+            estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, speed_step_m_s=0.0)
+        with pytest.raises(ValueError, match="must be > 0"):
+            estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, course_step_deg=0.0)
+        with pytest.raises(ValueError, match="must be >= 0"):
+            estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, gauss_newton_iters=-1)
         with pytest.raises(ValueError, match="envelope is empty"):
             estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, range_bounds_m=(5000.0, 4000.0))
+        with pytest.raises(ValueError, match="envelope is empty"):
+            estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, speed_bounds_m_s=(10.0, 5.0))
+        with pytest.raises(ValueError, match="envelope is empty"):
+            estimate_tma(sim.time_s, sim.bearings_rad, sim.ownship, course_min_deg=360.0)
 
     def test_run_empty(self) -> None:
         sim = simulate_target_track(20.0, 10.0, 25.0, 90.0, 0.5, seed=11)

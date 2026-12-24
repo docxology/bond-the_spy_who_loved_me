@@ -62,6 +62,10 @@ _DETECTION_SNR_DB = 12.0
 _DETECTION_FS = 8000
 _DETECTION_DURATION_S = 2.0
 _DETECTION_P_FA = 1e-3
+_DETECTION_NOISE_VARIANCE = 1.0
+_DETECTION_WINDOW = 64
+_SIGNAL_TONE_HZ = 400.0
+_SIGNAL_NOISE_VARIANCE = 1.0
 
 # --- Extended Kalman Filter (sub_tracking) ---
 # Recursive-filter seed and process/measurement noise for the EKF that the
@@ -82,6 +86,21 @@ _TRACK_DT_S = 10.0
 _TRACK_SPEED_M_S = 25.0
 _TRACK_COURSE_DEG = 90.0
 _TRACK_BEARING_NOISE_DEG = 0.5
+_TRACK_OWNSHIP_SPEED_M_S = 20.0
+_TRACK_MANEUVER_FRACTION = 0.5
+_TRACK_RANGE0_M = 4000.0
+_TRACK_BEARING0_DEG = 26.565
+#: Initialisation envelope for the batch TMA coarse grid.
+_TMA_RANGE_MIN_M = 3000.0
+_TMA_RANGE_MAX_M = 7000.0
+_TMA_RANGE_STEP_M = 500.0
+_TMA_SPEED_MIN_M_S = 5.0
+_TMA_SPEED_MAX_M_S = 40.0
+_TMA_SPEED_STEP_M_S = 5.0
+_TMA_COURSE_MIN_DEG = 0
+_TMA_COURSE_MAX_DEG = 360
+_TMA_COURSE_STEP_DEG = 15
+_TMA_GAUSS_NEWTON_ITERS = 200
 
 # --- Liparus capture (tanker_capture) ---
 _BAY = BayConfig(mouth_width_m=16.0, mouth_height_m=14.0, hold_length_m=140.0, clearance_m=1.5)
@@ -115,6 +134,8 @@ _BEAM_D_OVER_LAMBDA = 0.5
 _BEAM_TRUE_BEARING_DEG = 30.0
 _BEAM_AMPLITUDE = 1.0
 _BEAM_NOISE_STD = 0.1
+_BEAM_SCAN_LIMIT_DEG = 90.0
+_BEAM_SCAN_STEP_DEG = 0.5
 #: Element-level SNR is *derived* from the snapshot parameters rather than
 #: stated independently. Quoting it as its own constant would let the Cramer-Rao
 #: bound silently describe a different array than the one actually sampled the
@@ -130,13 +151,16 @@ _HULL_OPERATING_DEPTH_M = 40.0
 _HULL_SF_MIN = 1.5
 
 
-def canonical_parameters() -> dict[str, float | int]:
+def canonical_parameters() -> dict[str, Any]:
     """Every input the canonical scenario is run with, as one flat mapping.
 
     This is the *input* side of :func:`run_canonical`: the seed and each
-    module-level constant that reaches an algorithm. It exists so the
-    provenance record can carry a hash of what was actually fed in
-    (:func:`canonical_input_hash`) rather than a fixed package label.
+    module-level constant that reaches an algorithm, including the domain
+    defaults the canonical run relies on (detector window/noise, tracking
+    geometry, TMA search envelope, beam scan grid) and the fitted vehicle
+    systems by name. It exists so the provenance record can carry a hash of
+    what was actually fed in (:func:`canonical_input_hash`) rather than a
+    fixed package label.
 
     Any parameter added to the scenario must be added here too, or the input
     hash silently stops covering it; ``tests/test_scenario.py`` pins the key
@@ -148,6 +172,10 @@ def canonical_parameters() -> dict[str, float | int]:
         "detection_fs": _DETECTION_FS,
         "detection_duration_s": _DETECTION_DURATION_S,
         "detection_p_fa": _DETECTION_P_FA,
+        "detection_noise_variance": _DETECTION_NOISE_VARIANCE,
+        "detection_window": _DETECTION_WINDOW,
+        "signal_tone_hz": _SIGNAL_TONE_HZ,
+        "signal_noise_variance": _SIGNAL_NOISE_VARIANCE,
         "ekf_init_x_m": _EKF_INIT_X_M,
         "ekf_init_y_m": _EKF_INIT_Y_M,
         "ekf_init_vx_m_s": _EKF_INIT_VX_M_S,
@@ -161,6 +189,20 @@ def canonical_parameters() -> dict[str, float | int]:
         "track_speed_m_s": _TRACK_SPEED_M_S,
         "track_course_deg": _TRACK_COURSE_DEG,
         "track_bearing_noise_deg": _TRACK_BEARING_NOISE_DEG,
+        "track_ownship_speed_m_s": _TRACK_OWNSHIP_SPEED_M_S,
+        "track_maneuver_fraction": _TRACK_MANEUVER_FRACTION,
+        "track_range0_m": _TRACK_RANGE0_M,
+        "track_bearing0_deg": _TRACK_BEARING0_DEG,
+        "tma_range_min_m": _TMA_RANGE_MIN_M,
+        "tma_range_max_m": _TMA_RANGE_MAX_M,
+        "tma_range_step_m": _TMA_RANGE_STEP_M,
+        "tma_speed_min_m_s": _TMA_SPEED_MIN_M_S,
+        "tma_speed_max_m_s": _TMA_SPEED_MAX_M_S,
+        "tma_speed_step_m_s": _TMA_SPEED_STEP_M_S,
+        "tma_course_min_deg": _TMA_COURSE_MIN_DEG,
+        "tma_course_max_deg": _TMA_COURSE_MAX_DEG,
+        "tma_course_step_deg": _TMA_COURSE_STEP_DEG,
+        "tma_gauss_newton_iters": _TMA_GAUSS_NEWTON_ITERS,
         "bay_mouth_width_m": _BAY.mouth_width_m,
         "bay_mouth_height_m": _BAY.mouth_height_m,
         "bay_hold_length_m": _BAY.hold_length_m,
@@ -170,7 +212,9 @@ def canonical_parameters() -> dict[str, float | int]:
         "sub_depth_m": _SUB.depth_m,
         "vehicle_dry_mass_kg": _VEHICLE.dry_mass_kg,
         "vehicle_displacement_m3": _VEHICLE.displacement_m3,
-        "vehicle_systems_fitted": sum(1 for fitted in _VEHICLE.systems.values() if fitted),
+        "vehicle_systems": {
+            name: bool(fitted) for name, fitted in sorted(_VEHICLE.systems.items())
+        },
         "sonar_sl_db": _SONAR_BUDGET.sl_db,
         "sonar_nl_db": _SONAR_BUDGET.nl_db,
         "sonar_di_db": _SONAR_BUDGET.di_db,
@@ -184,6 +228,8 @@ def canonical_parameters() -> dict[str, float | int]:
         "beam_true_bearing_deg": _BEAM_TRUE_BEARING_DEG,
         "beam_amplitude": _BEAM_AMPLITUDE,
         "beam_noise_std": _BEAM_NOISE_STD,
+        "beam_scan_limit_deg": _BEAM_SCAN_LIMIT_DEG,
+        "beam_scan_step_deg": _BEAM_SCAN_STEP_DEG,
         "hull_radius_m": _HULL_RADIUS_M,
         "hull_thickness_m": _HULL_THICKNESS_M,
         "hull_yield_pa": _HULL_YIELD_PA,
@@ -193,7 +239,7 @@ def canonical_parameters() -> dict[str, float | int]:
     }
 
 
-def canonical_input_hash(parameters: Mapping[str, float | int] | None = None) -> str:
+def canonical_input_hash(parameters: Mapping[str, Any] | None = None) -> str:
     """SHA-256 over a stable serialisation of the scenario inputs.
 
     Defaults to :func:`canonical_parameters`. The serialisation is
@@ -215,8 +261,22 @@ def run_canonical() -> dict[str, Any]:
     depth together with the required ballast volume.
     """
     # 1. Passive acoustic detection
-    signal = simulate_signal(_DETECTION_DURATION_S, _DETECTION_FS, _DETECTION_SNR_DB, SEED)
-    detection = detect_contract(signal, DetectionConfig(p_fa=_DETECTION_P_FA))
+    signal = simulate_signal(
+        _DETECTION_DURATION_S,
+        _DETECTION_FS,
+        _DETECTION_SNR_DB,
+        SEED,
+        tone_hz=_SIGNAL_TONE_HZ,
+        noise_variance=_SIGNAL_NOISE_VARIANCE,
+    )
+    detection = detect_contract(
+        signal,
+        DetectionConfig(
+            noise_variance=_DETECTION_NOISE_VARIANCE,
+            window=_DETECTION_WINDOW,
+            p_fa=_DETECTION_P_FA,
+        ),
+    )
 
     # 2. Bearing-only tracking (maneuvering ownship TMA)
     track = simulate_target_track(
@@ -226,8 +286,24 @@ def run_canonical() -> dict[str, Any]:
         _TRACK_COURSE_DEG,
         _TRACK_BEARING_NOISE_DEG,
         SEED,
+        ownship_speed_m_s=_TRACK_OWNSHIP_SPEED_M_S,
+        maneuver_fraction=_TRACK_MANEUVER_FRACTION,
+        range0_m=_TRACK_RANGE0_M,
+        bearing0_deg=_TRACK_BEARING0_DEG,
     )
-    sol = estimate_tma(track.time_s, track.bearings_rad, track.ownship)
+    sol = estimate_tma(
+        track.time_s,
+        track.bearings_rad,
+        track.ownship,
+        range_bounds_m=(_TMA_RANGE_MIN_M, _TMA_RANGE_MAX_M),
+        range_step_m=_TMA_RANGE_STEP_M,
+        speed_bounds_m_s=(_TMA_SPEED_MIN_M_S, _TMA_SPEED_MAX_M_S),
+        speed_step_m_s=_TMA_SPEED_STEP_M_S,
+        course_min_deg=_TMA_COURSE_MIN_DEG,
+        course_max_deg=_TMA_COURSE_MAX_DEG,
+        course_step_deg=_TMA_COURSE_STEP_DEG,
+        gauss_newton_iters=_TMA_GAUSS_NEWTON_ITERS,
+    )
     pos_err = float(np.linalg.norm(sol.position0 - track.truth[0]))
     course_rad = math.radians(_TRACK_COURSE_DEG)
     vel_err = float(
@@ -272,8 +348,13 @@ def run_canonical() -> dict[str, Any]:
         _BEAM_NOISE_STD,
         SEED,
     )
-    beam = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA)
-    beam_refined = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA, interpolate=True)
+    scan = np.arange(
+        -_BEAM_SCAN_LIMIT_DEG,
+        _BEAM_SCAN_LIMIT_DEG + _BEAM_SCAN_STEP_DEG,
+        _BEAM_SCAN_STEP_DEG,
+    )
+    beam = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA, scan=scan)
+    beam_refined = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA, scan=scan, interpolate=True)
     crb_deg = cramer_rao_bearing_std_deg(
         _BEAM_N_ELEMENTS, _BEAM_D_OVER_LAMBDA, _BEAM_SNR_DB, math.radians(_BEAM_TRUE_BEARING_DEG)
     )

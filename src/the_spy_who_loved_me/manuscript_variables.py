@@ -41,6 +41,13 @@ DEFAULT_PYPROJECT_PATH = PACKAGE_ROOT / "pyproject.toml"
 
 _TOKEN_RE = re.compile(r"\{\{[A-Z0-9_]+\}\}")
 
+#: Figure links in the authored sections are relative to ``docs/manuscript/``
+#: (so they resolve in the source tree). The resolved tree lives one level
+#: deeper, directly beside ``output/figures/``, so the render step rewrites
+#: the prefix rather than leaving links that resolve nowhere.
+_SOURCE_FIGURES_PREFIX = "../../output/figures/"
+_RENDERED_FIGURES_PREFIX = "../figures/"
+
 #: Number of discrete domain-concept modules in this package.
 NUM_CONCEPT_MODULES = 6
 
@@ -231,6 +238,7 @@ def resolve_manuscript_tree(
         text = source.read_text(encoding="utf-8")
         for token, value in variables.items():
             text = text.replace("{{" + token + "}}", value)
+        text = text.replace(_SOURCE_FIGURES_PREFIX, _RENDERED_FIGURES_PREFIX)
         unresolved = sorted(set(_TOKEN_RE.findall(text)))
         if unresolved and strict:
             raise ValueError(f"unresolved manuscript tokens in {source.name}: {unresolved}")
