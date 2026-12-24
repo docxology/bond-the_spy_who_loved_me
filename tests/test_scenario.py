@@ -161,7 +161,16 @@ class TestCanonicalInputHash:
         assert params, "the canonical parameter set must not be empty"
         for key, value in params.items():
             perturbed = dict(params)
-            perturbed[key] = value + 1
+            if isinstance(value, bool):
+                perturbed[key] = not value
+            elif isinstance(value, (int, float)):
+                perturbed[key] = value + 1
+            elif isinstance(value, str):
+                perturbed[key] = value + "x"
+            elif isinstance(value, dict):
+                perturbed[key] = {**value, "__perturbed__": True}
+            else:  # pragma: no cover - guards a new non-scalar parameter type
+                raise AssertionError(f"update the perturbation for {key!r}: {type(value)}")
             assert canonical_input_hash(perturbed) != baseline, f"{key} does not reach the hash"
 
     def test_hash_covers_the_scenario_constants(self) -> None:
@@ -188,12 +197,39 @@ class TestCanonicalInputHash:
         # from other entries rather than being independent inputs.
         derived = {"_BEAM_SNR_DB"}
         params = canonical_parameters()
+        numeric_values = [
+            value
+            for value in params.values()
+            if isinstance(value, (int, float)) and not isinstance(value, bool)
+        ]
         missing = [
             name
             for name in sorted(scalar_constants - derived)
-            if not any(float(v) == float(getattr(sc, name)) for v in params.values())
+            if not any(float(value) == float(getattr(sc, name)) for value in numeric_values)
         ]
         assert not missing, f"scenario constants absent from the input hash: {missing}"
+
+    def test_vehicle_systems_are_hashed_by_name_not_count(self) -> None:
+        """Swapping a fitted critical system for an absent one must change the hash.
+
+        The provenance hash used to record only ``sum(_VEHICLE.systems)``, so
+        two runs with the same number of fitted systems but different
+        outcomes shared an input hash. The mapping now serialises every
+        system by name.
+        """
+        from the_spy_who_loved_me import scenario as sc
+
+        params = canonical_parameters()
+        expected = {name: bool(fitted) for name, fitted in sorted(sc._VEHICLE.systems.items())}
+        assert params["vehicle_systems"] == expected
+
+        swapped = dict(params)
+        vehicle_systems = dict(expected)
+        vehicle_systems.pop("pressure_hull")
+        vehicle_systems["battery_power"] = True
+        swapped["vehicle_systems"] = vehicle_systems
+        assert sum(vehicle_systems.values()) == sum(expected.values())
+        assert canonical_input_hash(swapped) != canonical_input_hash(params)
 
     def test_mission_provenance_uses_it(self) -> None:
         from the_spy_who_loved_me.mission import MissionProvider

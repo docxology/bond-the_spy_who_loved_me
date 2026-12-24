@@ -4,8 +4,11 @@
 
 Use Pandoc-crossref attributes, never hardcoded numbers or raw `\ref{}`.
 
-* Figures: `![alt](../output/figures/bearing_track.png){#fig:bearing_track}`,
+* Figures: `![alt](../../output/figures/bearing_track.png){#fig:bearing_track}`,
   referenced as `@fig:bearing_track` (narrative) or `[@fig:bearing_track]`.
+  Source links are relative to `docs/manuscript/`; the renderer rewrites
+  `../../output/figures/` to `../figures/` when writing the resolved tree
+  under `output/manuscript/`.
 * Sections: add `{#sec:methodology}` to a heading; reference as
   `@sec:methodology`.
 

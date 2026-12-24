@@ -198,7 +198,7 @@ def cramer_rao_bearing_std_deg(
 
     .. math::
         \\sigma_\\theta \\ge \\frac{1}{\\sqrt{SNR}}
-        \\sqrt{\\frac{12}{N (N^2 - 1) (2 \\pi (d/\\lambda) \\cos\\theta)^2}}
+        \\sqrt{\\frac{6}{N (N^2 - 1) (2 \\pi (d/\\lambda) \\cos\\theta)^2}}
 
     where SNR is the element-level power ratio. Returns the standard
     deviation in degrees; the beamformer cannot be statistically more
@@ -212,7 +212,7 @@ def cramer_rao_bearing_std_deg(
     cos_theta = math.cos(theta_rad)
     if abs(cos_theta) < 1e-6:
         raise ValueError("bearing near endfire has unbounded CRB; use |theta| < 90 deg")
-    variance = 12.0 / (
+    variance = 6.0 / (
         n_elements
         * (n_elements * n_elements - 1.0)
         * (2.0 * math.pi * d_over_lambda * cos_theta) ** 2

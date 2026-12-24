@@ -89,6 +89,66 @@ class TestCRB:
         more = cramer_rao_bearing_std_deg(32, 0.5, 10.0, 0.0)
         assert more < hi
 
+    def test_canonical_array_matches_the_analytic_value(self) -> None:
+        """The scale, not just the monotonicity, of the bound.
+
+        ``N=8``, ``d/lambda=0.5``, 20 dB element SNR, 30 degrees gives
+        ``sqrt(6 / (N (N^2 - 1) (2 pi d/lambda cos theta)^2 SNR))`` radians,
+        i.e. 0.2298 degrees for the same snapshot the canonical scenario takes.
+        The earlier numerator of 12 reported 0.3250 degrees.
+        """
+        bound = cramer_rao_bearing_std_deg(8, 0.5, 20.0, math.radians(30.0))
+        assert bound == pytest.approx(0.229775, abs=0.001)
+
+    def test_off_axis_bearing_scales_with_cos_theta(self) -> None:
+        """Away from broadside the bound widens by 1/cos(theta)."""
+        broadside = cramer_rao_bearing_std_deg(8, 0.5, 20.0, 0.0)
+        off_axis = cramer_rao_bearing_std_deg(8, 0.5, 20.0, math.radians(60.0))
+        assert off_axis == pytest.approx(broadside / math.cos(math.radians(60.0)), rel=1e-9)
+
+    def test_matches_independent_fisher_information(self) -> None:
+        """Derive the bound from the complex Fisher information directly.
+
+        With the unknown complex amplitude projected out, the Fisher
+        information is ``2 SNR sum_k (k - mean(k))^2``, which is
+        ``SNR N (N^2 - 1) / 6``. No factor of the module's formula is reused.
+        """
+        n_elements = 8
+        d_over_lambda = 0.5
+        snr_db = 20.0
+        theta = math.radians(30.0)
+        snr = 10.0 ** (snr_db / 10.0)
+        k = np.arange(n_elements, dtype=float)
+        omega = 2.0 * math.pi * d_over_lambda * math.sin(theta)
+        a = np.exp(-1j * omega * k)
+        da_domega = -1j * k * a
+        projection = np.vdot(a, da_domega) / np.vdot(a, a)
+        d_perp = da_domega - projection * a
+        fim_omega = 2.0 * snr * float(np.vdot(d_perp, d_perp).real)
+        domega_dtheta = 2.0 * math.pi * d_over_lambda * math.cos(theta)
+        expected_deg = math.degrees(1.0 / (math.sqrt(fim_omega) * abs(domega_dtheta)))
+        assert cramer_rao_bearing_std_deg(
+            n_elements, d_over_lambda, snr_db, theta
+        ) == pytest.approx(expected_deg, rel=1e-12)
+
+    def test_beamformer_does_not_beat_the_bound(self) -> None:
+        """A deterministic Monte Carlo check against the module's own snapshot.
+
+        The fine-grid interpolated beamformer over 200 seeded snapshots should
+        land near the CRB, not comfortably below it. This is what caught the
+        old factor-of-two error: its reported bound was 0.325 deg while the
+        estimator achieved 0.236 deg.
+        """
+        crb = cramer_rao_bearing_std_deg(8, 0.5, 20.0, math.radians(30.0))
+        grid = np.arange(29.0, 31.0 + 1e-9, 0.01)
+        errors = []
+        for seed in range(200):
+            snap = array_snapshot(math.radians(30.0), 0.5, 8, 1.0, 0.1, seed)
+            estimate = estimate_bearing_deg(snap, 0.5, scan=grid, interpolate=True).bearing_deg
+            errors.append(estimate - 30.0)
+        rmse = math.sqrt(float(np.mean(np.square(errors))))
+        assert 0.8 * crb <= rmse <= 1.2 * crb
+
     def test_validates(self) -> None:
         with pytest.raises(ValueError):
             cramer_rao_bearing_std_deg(1, 0.5, 10.0, 0.0)

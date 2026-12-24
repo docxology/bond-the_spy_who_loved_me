@@ -61,14 +61,24 @@ Four surfaces are *not* standalone, by design:
 
 | Surface | Needs |
 |---|---|
-| `src/the_spy_who_loved_me/mission.py` | `bond_api` (the frozen protocol; a local path dependency declared in `pyproject.toml`) |
+| `src/the_spy_who_loved_me/mission.py` | `bond_api` (the frozen protocol from `github.com/docxology/bond-api`, checked out at the sibling path `../bond-api` declared in `pyproject.toml`) |
 | `scripts/mission_cli.py` | `bond_api.serialization`, via `mission.py` |
 | `src/the_spy_who_loved_me/figures/plots.py` | `matplotlib` |
-| `src/the_spy_who_loved_me/manuscript_variables.py` | `pyyaml`, plus the on-disk `manuscript/config.yaml` and `pyproject.toml` |
+| `src/the_spy_who_loved_me/manuscript_variables.py` | `pyyaml`, plus the on-disk `docs/manuscript/config.yaml` and `pyproject.toml` |
 
 Nothing here imports the template repository's `infrastructure` package.
-`manuscript/layer_contract.yaml` states this machine-readably and
+`docs/manuscript/layer_contract.yaml` states this machine-readably and
 `tests/test_repo_contracts.py::TestLayerContract` enforces it.
+
+## Setup
+
+`pyproject.toml` resolves `bond-api` from the sibling directory
+`../bond-api`. A standalone clone must provide that checkout:
+
+```bash
+git clone https://github.com/docxology/bond-api.git ../bond-api
+uv sync --extra dev
+```
 
 ## Forking it
 

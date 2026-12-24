@@ -351,7 +351,9 @@ class TrackSolution:
 _COARSE_RANGE_MIN = 3000.0
 _COARSE_RANGE_MAX = 7000.0
 _COARSE_RANGE_STEP = 500.0
-_COARSE_COURSES = range(0, 360, 15)
+_COARSE_COURSE_MIN = 0.0
+_COARSE_COURSE_MAX = 360.0
+_COARSE_COURSE_STEP = 15.0
 _COARSE_SPEED_MIN = 5
 _COARSE_SPEED_MAX = 40
 _COARSE_SPEED_STEP = 5
@@ -380,6 +382,10 @@ def estimate_tma(
     range_step_m: float = _COARSE_RANGE_STEP,
     speed_bounds_m_s: tuple[float, float] = (float(_COARSE_SPEED_MIN), float(_COARSE_SPEED_MAX)),
     speed_step_m_s: float = float(_COARSE_SPEED_STEP),
+    course_min_deg: float = _COARSE_COURSE_MIN,
+    course_max_deg: float = _COARSE_COURSE_MAX,
+    course_step_deg: float = _COARSE_COURSE_STEP,
+    gauss_newton_iters: int = _GAUSS_NEWTON_ITERS,
 ) -> TrackSolution:
     """Batch least-squares target motion analysis from a maneuvering ownship.
 
@@ -405,6 +411,10 @@ def estimate_tma(
         range_step_m: initial-range grid step (metres).
         speed_bounds_m_s: half-open ``(min, max)`` speed search bounds.
         speed_step_m_s: speed grid step (m/s).
+        course_min_deg: first course in the coarse course grid (degrees).
+        course_max_deg: end of the half-open course grid (degrees).
+        course_step_deg: coarse course-grid step (degrees).
+        gauss_newton_iters: refinement iterations after the coarse search.
 
     Returns:
         A :class:`TrackSolution` with the recovered initial position and
@@ -418,17 +428,20 @@ def estimate_tma(
     if time.size < 4:
         raise ValueError("at least 4 bearing measurements are required")
 
-    if range_step_m <= 0.0 or speed_step_m_s <= 0.0:
-        raise ValueError("range_step_m and speed_step_m_s must be > 0")
+    if range_step_m <= 0.0 or speed_step_m_s <= 0.0 or course_step_deg <= 0.0:
+        raise ValueError("range_step_m, speed_step_m_s and course_step_deg must be > 0")
+    if gauss_newton_iters < 0:
+        raise ValueError("gauss_newton_iters must be >= 0")
     ranges = np.arange(range_bounds_m[0], range_bounds_m[1], range_step_m)
     speeds = np.arange(speed_bounds_m_s[0], speed_bounds_m_s[1], speed_step_m_s)
-    if ranges.size == 0 or speeds.size == 0:
+    courses = np.arange(course_min_deg, course_max_deg, course_step_deg)
+    if ranges.size == 0 or speeds.size == 0 or courses.size == 0:
         raise ValueError("the coarse search envelope is empty")
 
     best_f = float("inf")
     best: np.ndarray | None = None
     for rng0 in ranges:
-        for course in _COARSE_COURSES:
+        for course in courses:
             vx = math.cos(math.radians(course))
             vy = math.sin(math.radians(course))
             for speed in speeds:
@@ -444,7 +457,7 @@ def estimate_tma(
 
     assert best is not None  # the coarse grid is guaranteed non-empty
     p = best.copy()
-    for _ in range(_GAUSS_NEWTON_ITERS):
+    for _ in range(gauss_newton_iters):
         rx = p[0] + p[2] * time - ownship[:, 0]
         ry = p[1] + p[3] * time - ownship[:, 1]
         r2 = rx * rx + ry * ry + 1e-9

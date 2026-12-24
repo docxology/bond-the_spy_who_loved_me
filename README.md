@@ -86,12 +86,22 @@ Drive it end to end with `uv run python scripts/mission_cli.py full`.
 
 ## Quick start
 
+`bond-api` is a local path dependency resolved from the sibling directory
+`../bond-api` (declared in `pyproject.toml`). Clone it beside this checkout
+before syncing:
+
 ```bash
+# from this checkout's root; bond-api must be its sibling directory
+git clone https://github.com/docxology/bond-api.git ../bond-api
 uv sync --extra dev
 uv run python scripts/mission_cli.py full            # run the full mission
 uv run python scripts/generate_figures.py            # render figures to output/figures/
 uv run python scripts/z_generate_manuscript_variables.py   # hydrate manuscript tokens
 ```
+
+Only the six domain modules, `scenario.py` and the pure core work without
+`bond-api`; the mission adapter and `mission_cli.py` require the sibling
+checkout above.
 
 ## Layout
 

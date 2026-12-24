@@ -132,7 +132,9 @@ class TestVersionIsDeclaredOnce:
         codemeta = json.loads((PACKAGE_ROOT / "codemeta.json").read_text())
         zenodo = json.loads((PACKAGE_ROOT / ".zenodo.json").read_text())
         citation = yaml.safe_load((PACKAGE_ROOT / "CITATION.cff").read_text())
-        example = yaml.safe_load((PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml.example").read_text())
+        example = yaml.safe_load(
+            (PACKAGE_ROOT / "docs" / "manuscript" / "config.yaml.example").read_text()
+        )
         skill = (PACKAGE_ROOT / ".agents/skills/the-spy-who-loved-me/SKILL.md").read_text()
         m_agents = (PACKAGE_ROOT / "docs" / "manuscript" / "AGENTS.md").read_text()
 
@@ -179,7 +181,9 @@ class TestLayerContract:
     """
 
     def _contract(self) -> dict[str, list[str]]:
-        data = yaml.safe_load((PACKAGE_ROOT / "docs" / "manuscript" / "layer_contract.yaml").read_text())
+        data = yaml.safe_load(
+            (PACKAGE_ROOT / "docs" / "manuscript" / "layer_contract.yaml").read_text()
+        )
         assert isinstance(data, dict) and data
         return data
 
@@ -279,6 +283,54 @@ class TestFigureRegistries:
         )
 
 
+class TestManuscriptFigureLinks:
+    """Every embedded figure must resolve from the tree that contains it.
+
+    Commit 9e521c6 moved the manuscript from ``manuscript/`` to
+    ``docs/manuscript/`` without updating the image paths, so the prose
+    embedded figures that resolved nowhere. These checks read the actual
+    Markdown image links from the source sections and from the rendered
+    ``output/manuscript/`` tree.
+    """
+
+    IMAGE_LINK = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+
+    def _links(self, section: Path) -> list[str]:
+        targets = self.IMAGE_LINK.findall(section.read_text(encoding="utf-8"))
+        return [target for target in targets if not target.startswith(("http://", "https://"))]
+
+    def test_source_figure_links_resolve(self) -> None:
+        sections = sorted((PACKAGE_ROOT / "docs" / "manuscript").glob("[0-9][0-9]_*.md"))
+        assert sections
+        checked = 0
+        for section in sections:
+            for target in self._links(section):
+                checked += 1
+                assert (section.parent / target).resolve().is_file(), (
+                    f"{section.name}: broken figure link {target}"
+                )
+        assert checked > 0, "no local image links found — the scan is vacuous"
+
+    def test_rendered_figure_links_resolve(self) -> None:
+        from the_spy_who_loved_me.manuscript_variables import (
+            generate_variables,
+            resolve_manuscript_tree,
+        )
+
+        build_all_figures()
+        output_dir, resolved = resolve_manuscript_tree(generate_variables())
+        assert resolved
+        checked = 0
+        for name in resolved:
+            section = output_dir / name
+            for target in self._links(section):
+                checked += 1
+                assert (section.parent / target).resolve().is_file(), (
+                    f"{section}: broken figure link {target}"
+                )
+        assert checked > 0, "no local image links found in the rendered tree"
+
+
 class TestNoFabricatedPublicationIdentity:
     """No document may assert a publication location this package lacks.
 
@@ -293,8 +345,9 @@ class TestNoFabricatedPublicationIdentity:
 
     The patterns below are identifiers and URLs, not the plain words — prose
     that *denies* a DOI ("no DOI, reserved or deposited") must stay legal. The
-    package's own repository URL is the one location it does have, so
-    ``github_repo`` excludes it and still catches every other location.
+    package's own repository and its declared `bond-api` dependency are the
+    two locations it really has, so ``github_repo`` excludes both and still
+    catches every other location.
     """
 
     FABRICATED = {
@@ -307,7 +360,7 @@ class TestNoFabricatedPublicationIdentity:
         "netlify": r"\.netlify\.app",
         "software_heritage": r"archive\.softwareheritage\.org",
         "github_pages": r"docxology\.github\.io",
-        "github_repo": r"github\.com/docxology/(?!bond-the_spy_who_loved_me(?:\.git)?(?:[^\w.-]|$))",
+        "github_repo": r"github\.com/docxology/(?!bond-the_spy_who_loved_me(?:\.git)?(?:[^\w.-]|$)|bond-api(?:\.git)?(?:[^\w.-]|$))",
         "publication_index_block": r"BEGIN:PUBLICATION_INDEX",
     }
 
