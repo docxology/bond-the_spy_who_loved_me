@@ -65,7 +65,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pandoc pandoc-crossref texlive-xetex texlive-latex-extra texlive-fonts-recommended
+            texlive-xetex texlive-latex-extra texlive-fonts-recommended
+          mkdir -p /tmp/pandoc-bin
+          curl -fsSL -o /tmp/pandoc.tar.gz \
+            https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz
+          tar -xzf /tmp/pandoc.tar.gz -C /tmp
+          cp /tmp/pandoc-3.15/bin/pandoc /tmp/pandoc-bin/pandoc
+          curl -fsSL -o /tmp/pandoc-crossref.tar.xz \
+            https://github.com/lierdakil/pandoc-crossref/releases/download/v0.3.27/pandoc-crossref-Linux-X64.tar.xz
+          tar -xJf /tmp/pandoc-crossref.tar.xz -C /tmp/pandoc-bin
+          export PATH="/tmp/pandoc-bin:$PATH"
+          pandoc --version | head -1
+          pandoc-crossref --version | head -1
           cd docs/manuscript
           pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
             --metadata-file=config.yaml \
