@@ -239,6 +239,113 @@ class TestCanonicalInputHash:
         assert outcome.provenance.input_hash == canonical_input_hash()
         assert outcome.provenance.input_hash != "liparus-mission-input"
 
+    def test_promoted_defaults_are_part_of_the_parameter_map(self) -> None:
+        params = canonical_parameters()
+        for key in (
+            "capture_phase_approach_s",
+            "capture_phase_ingress_s",
+            "capture_phase_hatch_seal_s",
+            "capture_phase_secure_s",
+            "detection_spreading",
+            "detection_max_range_m",
+            "detection_tolerance_m",
+            "hull_poisson_ratio",
+            "water_density_kg_m3",
+        ):
+            assert key in params, f"canonical_parameters() is missing {key}"
+
+    def test_phase_duration_changes_capture_time_and_hash(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from the_spy_who_loved_me import scenario as sc
+
+        base = run_canonical()
+        base_hash = canonical_input_hash()
+        monkeypatch.setattr(sc, "_CAPTURE_PHASE_APPROACH_S", sc._CAPTURE_PHASE_APPROACH_S + 60.0)
+        changed = run_canonical()
+        assert changed["capture_time_s"] == pytest.approx(base["capture_time_s"] + 60.0)
+        assert canonical_input_hash() != base_hash
+
+    def test_poisson_ratio_changes_hull_depth_and_hash(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from the_spy_who_loved_me import scenario as sc
+
+        base = run_canonical()
+        base_hash = canonical_input_hash()
+        monkeypatch.setattr(sc, "_HULL_POISSON_RATIO", 0.2)
+        changed = run_canonical()
+        assert changed["hull_collapse_depth_m"] != base["hull_collapse_depth_m"]
+        assert canonical_input_hash() != base_hash
+
+    def test_water_density_changes_hull_and_ballast_and_hash(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from the_spy_who_loved_me import scenario as sc
+
+        base = run_canonical()
+        base_hash = canonical_input_hash()
+        monkeypatch.setattr(sc, "_WATER_DENSITY_KG_M3", 1000.0)
+        changed = run_canonical()
+        assert changed["hull_collapse_depth_m"] != base["hull_collapse_depth_m"]
+        assert changed["ballast_volume_l"] != base["ballast_volume_l"]
+        assert canonical_input_hash() != base_hash
+
+    def test_detection_spreading_changes_range_and_hash(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from the_spy_who_loved_me import scenario as sc
+
+        base = run_canonical()
+        base_hash = canonical_input_hash()
+        monkeypatch.setattr(sc, "_DETECTION_SPREADING", "cylindrical")
+        changed = run_canonical()
+        assert changed["aco_detection_range_m"] != base["aco_detection_range_m"]
+        assert canonical_input_hash() != base_hash
+
+    def test_detection_max_range_changes_range_and_hash(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from the_spy_who_loved_me import scenario as sc
+
+        base_hash = canonical_input_hash()
+        monkeypatch.setattr(sc, "_DETECTION_MAX_RANGE_M", 5000.0)
+        changed = run_canonical()
+        assert changed["aco_detection_range_m"] == pytest.approx(5000.0)
+        assert canonical_input_hash() != base_hash
+
+    def test_detection_tolerance_changes_range_and_hash(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from the_spy_who_loved_me import scenario as sc
+
+        base = run_canonical()
+        base_hash = canonical_input_hash()
+        monkeypatch.setattr(sc, "_DETECTION_TOLERANCE_M", 5000.0)
+        changed = run_canonical()
+        assert changed["aco_detection_range_m"] != base["aco_detection_range_m"]
+        assert canonical_input_hash() != base_hash
+
+    def test_domain_defaults_match_the_promoted_scenario_constants(self) -> None:
+        """The scenario must not silently rely on a different domain default."""
+        import inspect
+
+        from the_spy_who_loved_me import acoustics, hull_forensics, tanker_capture
+        from the_spy_who_loved_me import scenario as sc
+
+        sig = inspect.signature(acoustics.detection_range_m)
+        assert sig.parameters["spreading"].default == sc._DETECTION_SPREADING
+        assert sig.parameters["max_range_m"].default == sc._DETECTION_MAX_RANGE_M
+        assert sig.parameters["tolerance_m"].default == sc._DETECTION_TOLERANCE_M
+
+        sig = inspect.signature(hull_forensics.collapse_depth_m)
+        assert sig.parameters["poisson_ratio"].default == sc._HULL_POISSON_RATIO
+        assert sig.parameters["water_density_kg_m3"].default == sc._WATER_DENSITY_KG_M3
+        sig = inspect.signature(hull_forensics.ballast_volume_m3)
+        assert sig.parameters["water_density_kg_m3"].default == sc._WATER_DENSITY_KG_M3
+
+        assert tanker_capture._PHASE_DURATIONS == sc._capture_phase_durations()
+
 
 def test_beam_snr_is_derived_from_the_snapshot_not_declared() -> None:
     """The CRB must describe the array that was actually sampled.

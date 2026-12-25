@@ -27,7 +27,7 @@ Each assertion names the claim it guards, and is written so that restoring the f
 
 - **One version, declared once.** `pyproject.toml` is the authority; the other declaration sites must
   agree with it.
-- **The layer contract is read by a gate.** `manuscript/layer_contract.yaml` is a machine-readable
+- **The layer contract is read by a gate.** `docs/manuscript/layer_contract.yaml` is a machine-readable
   statement of which module may import what, and the pure core is checked against it — neither the
   protocol nor infrastructure may appear there, and only the adapter may import `bond_api`.
 - **The figure registries are complete in both directions.** `experiment_plan.yaml` and

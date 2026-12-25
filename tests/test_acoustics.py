@@ -128,3 +128,16 @@ class TestDetectionRange:
         res = detection_range_m(SonarBudget(160.0, 70.0, 20.0, 10.0), 400.0)
         assert res.range_m > 0.0
         assert math.isfinite(res.fom_db)
+
+    def test_invalid_solver_settings_rejected(self) -> None:
+        budget = SonarBudget(160.0, 70.0, 20.0, 10.0)
+        with pytest.raises(ValueError):
+            detection_range_m(budget, 400.0, tolerance_m=0.0)
+        with pytest.raises(ValueError):
+            detection_range_m(budget, 400.0, tolerance_m=-1.0)
+        with pytest.raises(ValueError):
+            detection_range_m(budget, 400.0, tolerance_m=float("inf"))
+        with pytest.raises(ValueError):
+            detection_range_m(budget, 400.0, max_range_m=1.0)
+        with pytest.raises(ValueError):
+            detection_range_m(budget, 400.0, max_range_m=float("nan"))

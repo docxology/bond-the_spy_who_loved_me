@@ -26,6 +26,8 @@ class TestPressure:
         assert pressure_at_depth_pa(0.0) == pytest.approx(0.0)
         with pytest.raises(ValueError):
             pressure_at_depth_pa(-1.0)
+        with pytest.raises(ValueError):
+            pressure_at_depth_pa(10.0, water_density_kg_m3=0.0)
 
 
 class TestHoop:
@@ -61,6 +63,10 @@ class TestBucklingAndYield:
             elastic_buckling_pressure_pa(0.8, 0.02, 0.0)
         with pytest.raises(ValueError):
             yield_pressure_pa(0.8, 0.02, 0.0)
+        with pytest.raises(ValueError):
+            yield_pressure_pa(0.0, 0.02, 350e6)
+        with pytest.raises(ValueError):
+            yield_pressure_pa(0.8, 0.0, 350e6)
 
 
 class TestCollapse:
@@ -80,6 +86,8 @@ class TestCollapse:
         assert depth > 0.0
         # Thicker hull -> deeper.
         assert collapse_depth_m(0.8, 0.04, 350e6, 200e9) > depth
+        with pytest.raises(ValueError):
+            collapse_depth_m(0.8, 0.02, 350e6, 200e9, water_density_kg_m3=0.0)
 
 
 class TestSafetyFactor:
@@ -140,3 +148,5 @@ class TestBallast:
             ballast_volume_m3(0.0, 2.0)
         with pytest.raises(ValueError):
             ballast_volume_m3(1800.0, 0.0)
+        with pytest.raises(ValueError):
+            ballast_volume_m3(1800.0, 2.0, water_density_kg_m3=0.0)

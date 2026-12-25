@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from the_spy_who_loved_me import SonarBudget, array_snapshot
 from the_spy_who_loved_me.figures import (
     FIGURES_DIR,
     build_all_figures,
+    figure_vehicles,
     plot_beamforming_response,
     plot_bearing_track,
     plot_capture_feasibility,
@@ -32,6 +35,46 @@ def test_build_all_figures() -> None:
         assert Path(path).is_file()
         assert Path(path).stat().st_size > 0
         assert name in path.name
+
+
+def test_figure_inputs_are_the_canonical_scenario() -> None:
+    from the_spy_who_loved_me import scenario as sc
+
+    inputs = sc.figure_inputs()
+    assert inputs["seed"] == sc.SEED
+    assert inputs["track"]["duration_s"] == sc._TRACK_DURATION_S
+    assert inputs["track"]["dt"] == sc._TRACK_DT_S
+    assert inputs["beam"]["true_bearing_deg"] == sc._BEAM_TRUE_BEARING_DEG
+    assert inputs["beam"]["n_elements"] == sc._BEAM_N_ELEMENTS
+    assert inputs["sonar"]["budget"] == sc._SONAR_BUDGET
+    assert inputs["sonar"]["freq_hz"] == sc._SONAR_FREQ_HZ
+    assert inputs["capture"]["bay"] == sc._BAY
+    assert inputs["capture"]["sizes"][0] == (
+        sc._SUB.length_m,
+        sc._SUB.beam_m,
+        sc._SUB.depth_m,
+    )
+    assert inputs["vehicle"] == sc._VEHICLE
+
+
+def test_figure_inputs_follow_scenario_constants(monkeypatch: pytest.MonkeyPatch) -> None:
+    from the_spy_who_loved_me import scenario as sc
+
+    monkeypatch.setattr(sc, "_TRACK_DURATION_S", 123.0)
+    monkeypatch.setattr(sc, "_BEAM_TRUE_BEARING_DEG", 17.0)
+    inputs = sc.figure_inputs()
+    assert inputs["track"]["duration_s"] == 123.0
+    assert inputs["beam"]["true_bearing_deg"] == 17.0
+
+
+def test_conversion_readiness_uses_the_canonical_vehicle() -> None:
+    from the_spy_who_loved_me import scenario as sc
+    from the_spy_who_loved_me.vehicle_forensics import assess_conversion
+
+    vehicles = figure_vehicles()
+    canonical = [v for v in vehicles if v.name == sc._VEHICLE.name]
+    assert canonical == [sc._VEHICLE]
+    assert assess_conversion(canonical[0]).classification.value == "submersible"
 
 
 def test_bearing_track_fig() -> None:

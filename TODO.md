@@ -10,13 +10,15 @@ set and `run_canonical()`), `manuscript_variables.py` (`{{TOKEN}}` hydration)
 and `mission.py` (the frozen `bond_api.MissionProvider` adapter). No DOI, no
 release tag, and no remote other than `github.com/docxology/bond-the_spy_who_loved_me`.
 
-**Verified state, measured 2026-08-06 (Round-2 deep-improvement, commit `0aa55c5` + this round):**
-`uv run pytest tests/ --cov=src --cov-fail-under=90` → **225 passed**,
-**100.00%** line *and* branch coverage on `src/` (948 statements, 192
-branches, 0 missed). `ruff check`, `ruff format --check`, `mypy src/`,
-`scripts/mission_cli.py full` and `scripts/z_generate_manuscript_variables.py`
-all pass. See the **Round-2 (2026-08-06)** section at the bottom for the
-findings fixed and the ones deliberately left open.
+**Historical verified state, measured 2026-08-06 (Round-2 deep-improvement,
+commit `0aa55c5`):** `uv run pytest tests/ --cov=src --cov-fail-under=90` →
+**225 passed** at that revision, **100.00%** line *and* branch coverage on
+`src/` (948 statements, 192 branches, 0 missed). `ruff check`,
+`ruff format --check`, `mypy src/`, `scripts/mission_cli.py full` and
+`scripts/z_generate_manuscript_variables.py` all passed then. See the
+**Round-2 (2026-08-06)** section at the bottom for the findings fixed and the
+ones deliberately left open. These counts are a historical snapshot, not a
+claim about the current tree.
 
 Everything below is open. Finished work is in git history, not here.
 
@@ -34,8 +36,8 @@ the submarine or the bay, so the reported `capture_time_s` is identical for a
 10 m boat and a 72 m one and carries no information about either.
 
 This is now labelled everywhere it appears — the module docstring
-(`tanker_capture.py:31-34`), `total_time_s`'s own docstring (`:186-192`),
-`manuscript/03_results.md:66-72`, `AGENTS.md`, and `data/claim_ledger.yaml`
+(`tanker_capture.py`), `total_time_s`'s own docstring,
+`docs/manuscript/03_results.md`, `AGENTS.md`, and `data/claim_ledger.yaml`
 (`claim_id: capture-elapsed-time`, `source_tier: declared_constant`) — and
 `tests/test_tanker_capture.py::TestReportedTimeIsASchedule` pins it as a
 schedule. It is labelled, not fixed.
@@ -43,7 +45,7 @@ schedule. It is labelled, not fixed.
 - **Done looks like:** either the phase durations are derived from the
   geometry (an ingress transit at a stated tow speed, a seal cycle at a stated
   actuation rate) with every rate traced to a cited source, or the timeline
-  leaves `manuscript/03_results.md` entirely.
+  leaves `docs/manuscript/03_results.md` entirely.
 - **Closing condition:** `capture_time_s` changes when submarine length
   changes, and the claim ledger entry stops being `declared_constant`.
 - **Command:** `uv run pytest tests/test_tanker_capture.py -v && uv run python -c "from the_spy_who_loved_me.scenario import run_canonical; print(run_canonical()['capture_time_s'])"`
@@ -155,7 +157,7 @@ Accepted and out of scope. Recorded so they are not re-litigated.
   tracing, no sound-speed profile, no boundary interaction); an ideal
   constant-velocity target with exactly known ownship; an unstiffened long
   cylinder with no ring stiffening, end caps, or out-of-roundness.
-  `manuscript/07_scope_and_related_work.md` enumerates the boundaries.
+  `docs/manuscript/07_scope_and_related_work.md` enumerates the boundaries.
 - **The `bond_api` path dependency is optional to the core.** Only
   `mission.py` imports the protocol; the six concept modules import without
   it. Verify with
@@ -179,12 +181,13 @@ uv run python scripts/z_generate_manuscript_variables.py
 git status --short   # empty after a path-scoped commit
 ```
 
-**Expected outcomes (Round 2, 2026-08-06):** 225 passed, 100.00% coverage
-(floor 90, line + branch); `All checks passed!` and `33 files already
+**Historical expected outcomes (Round 2, 2026-08-06):** 225 passed, 100.00%
+coverage (floor 90, line + branch); `All checks passed!` and `33 files already
 formatted`; `Success: no issues found in 13 source files`; the mission CLI
-prints the five phase objects and exits 0; hydration resolves every
-`{{TOKEN}}` under strict mode and exits 0; `git status --short` empty after a
-path-scoped commit.
+printed the five phase objects and exited 0; hydration resolved every
+`{{TOKEN}}` under strict mode and exited 0; `git status --short` empty after a
+path-scoped commit. These counts describe that historical revision, not the
+current tree.
 
 The documentation gates — lineage/boilerplate, layer contract, version
 cross-check, figure registries, publication identity, and `AGENTS.md`'s
@@ -244,7 +247,7 @@ clean, `ruff format --check` (33 files), `mypy` clean (13 files), mission CLI
   declared `_PHASE_DURATIONS` schedule) and fails on drift, so e.g. a
   `clearance_m` edit that leaves the ledger saying 1.5 now turns the suite red.
 * **V3 — the version cross-check now covers all declaration sites.** The gate
-  adds `manuscript/config.yaml.example`, `manuscript/AGENTS.md` and the agent
+  adds `docs/manuscript/config.yaml.example`, `docs/manuscript/AGENTS.md` and the agent
   `SKILL.md` frontmatter alongside the seven already checked (now 10 sites).
 * **V4 — figures are asserted byte-deterministic.** New
   `test_figures.py::TestFigureDeterminism` renders `build_all_figures()` twice

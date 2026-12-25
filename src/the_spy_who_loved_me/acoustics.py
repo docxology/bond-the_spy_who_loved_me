@@ -202,6 +202,10 @@ def detection_range_m(
     detectable even at 1 m (negative signal excess at the closest range), the
     solve returns ``range_m=0`` with ``converged=False``.
     """
+    if not math.isfinite(max_range_m) or max_range_m <= 1.0:
+        raise ValueError("max_range_m must be a finite number > 1")
+    if not math.isfinite(tolerance_m) or tolerance_m <= 0.0:
+        raise ValueError("tolerance_m must be a finite number > 0")
     fom = figure_of_merit_db(budget)
     excess_at_one = passive_sonar_equation(budget, 1.0, freq_hz, spreading)
     if excess_at_one < 0.0:

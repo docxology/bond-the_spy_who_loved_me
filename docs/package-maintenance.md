@@ -22,6 +22,13 @@ uv sync --extra dev
 repository's publication checks distinguish a metadata file from a published
 record.
 
+## CI dependency pins
+
+`.github/workflows/ci.yml` pins every GitHub Action to a full commit SHA and
+checks out `docxology/bond-api` at a fixed commit. Dependabot proposes action
+updates weekly; the `bond-api` commit is bumped deliberately when the frozen
+protocol is revised, after re-running the full verification suite.
+
 ## Verify documentation and metadata
 
 From this checkout, with Lychee installed, verify local Markdown links:

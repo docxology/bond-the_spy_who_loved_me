@@ -37,6 +37,7 @@ What is *not* modelled, stated so no reader over-reads the output:
 from __future__ import annotations
 
 import enum
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 __all__ = [
@@ -240,7 +241,12 @@ _PHASE_DURATIONS: dict[CapturePhase, float] = {
 }
 
 
-def simulate_capture(submarine: SubmarineSpec, bay: BayConfig) -> CaptureRun:
+def simulate_capture(
+    submarine: SubmarineSpec,
+    bay: BayConfig,
+    *,
+    phase_durations: Mapping[CapturePhase, float] | None = None,
+) -> CaptureRun:
     """Simulate a full Liparus capture operation deterministically.
 
     The operation runs through the four stages in order. Each stage's ``ok``
@@ -261,16 +267,28 @@ def simulate_capture(submarine: SubmarineSpec, bay: BayConfig) -> CaptureRun:
     predicate, reached only when ingress passed.
 
     A stage that fails terminates the run (no later phases are recorded) and
-    marks ``success = False``. Phase timings come from the declared nominal
-    schedule in :data:`_PHASE_DURATIONS`; see its comment before reading any
-    duration as a result.
+    marks ``success = False``. Phase timings come from ``phase_durations``
+    when supplied, otherwise the declared nominal schedule in
+    :data:`_PHASE_DURATIONS`; see its comment before reading any duration as
+    a result.
     """
+    schedule = dict(_PHASE_DURATIONS if phase_durations is None else phase_durations)
+    for phase in (
+        CapturePhase.APPROACH,
+        CapturePhase.INGRESS,
+        CapturePhase.HATCH_SEAL,
+        CapturePhase.SECURE,
+    ):
+        if phase not in schedule:
+            raise ValueError(f"phase_durations is missing {phase.value!r}")
+        if schedule[phase] < 0.0:
+            raise ValueError(f"phase duration for {phase.value!r} must be >= 0")
     c = clearance_metrics(submarine, bay)
     records: list[PhaseRecord] = []
 
     def add(phase: CapturePhase, ok: bool, note: str = "") -> bool:
         start = records[-1].end_s if records else 0.0
-        records.append(_phase(phase, start, _PHASE_DURATIONS[phase], ok, note))
+        records.append(_phase(phase, start, schedule[phase], ok, note))
         return ok
 
     # Approach: controlled approach under tow.

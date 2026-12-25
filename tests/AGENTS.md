@@ -31,7 +31,7 @@ locally. Re-check this paragraph if that change has landed here.
   `test_repo_contracts.py`: a tree full of green tests once carried documents that were false. If you
   state a number, a version, a figure set or a contract in a document, either bind it to a
   recomputation or leave it out — `docs/_generated/COUNTS.md` is where measured figures belong.
-- **The layer contract is enforced, not described.** `manuscript/layer_contract.yaml` plus the contracts
+- **The layer contract is enforced, not described.** `docs/manuscript/layer_contract.yaml` plus the contracts
   suite hold the pure core free of the protocol and of infrastructure; only `mission.py` may import
   `bond_api`. A new module that needs the protocol is an adapter, and belongs where the contract says.
 - **The canonical scenario is the single source of truth.** A quantity computed anywhere else is a

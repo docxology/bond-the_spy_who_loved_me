@@ -147,7 +147,7 @@ def generate_variables(
         # than universally. A ``GENERATION_TIMESTAMP`` token used to sit here
         # and made every regeneration differ; it was removed because nothing
         # in the manuscript consumed it and it falsified the determinism
-        # claim in ``manuscript/06_reproducibility.md``.
+        # claim in ``docs/manuscript/06_reproducibility.md``.
         "PYTHON_VERSION": platform.python_version(),
         # sub_tracking — detection
         "DETECTED": "yes" if c["detected"] else "no",

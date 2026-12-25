@@ -4,7 +4,7 @@ conditions:
     description: "Maneuvering-ownship bearing-only TMA recovers target position/velocity within a bounded error."
   - name: liparus_capture
     role: reference
-    description: "Deterministic 4-phase capture succeeds iff clearance and seal predicates hold."
+    description: "Deterministic 4-phase capture succeeds iff the ingress mouth-clearance and secure hold-length geometry predicates hold; seal integrity is not modelled."
   - name: vehicle_conversion
     role: variant
     description: "Requirement-traceable conversion readiness classification across road/amphibious/submersible grades."
