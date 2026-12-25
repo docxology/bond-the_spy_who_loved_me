@@ -331,6 +331,66 @@ class TestManuscriptFigureLinks:
         assert checked > 0, "no local image links found in the rendered tree"
 
 
+class TestManuscriptRenderRecipe:
+    """The documented render command must be the one that actually works."""
+
+    def test_readme_pins_crossref_and_preamble(self) -> None:
+        readme = (PACKAGE_ROOT / "docs" / "manuscript" / "README.md").read_text(encoding="utf-8")
+        assert "--filter pandoc-crossref" in readme
+        assert "--include-in-header=preamble.md" in readme
+        # citeproc must run after pandoc-crossref or @fig:/@sec: references
+        # are reported as missing citations.
+        assert readme.index("--filter pandoc-crossref") < readme.index("--citeproc")
+        assert "pandoc-crossref" in readme.split("Prerequisites:", 1)[1]
+
+    def test_preamble_is_raw_latex_without_infrastructure_claim(self) -> None:
+        preamble = (PACKAGE_ROOT / "docs" / "manuscript" / "preamble.md").read_text(
+            encoding="utf-8"
+        )
+        assert "infrastructure/rendering" not in preamble
+        assert "```" not in preamble
+        assert r"\usepackage{fontspec}" in preamble
+
+
+class TestStaleDocs:
+    """Post-migration paths and stale counts must not come back."""
+
+    def test_docs_index_file_count_matches_the_directory(self) -> None:
+        docs_dir = PACKAGE_ROOT / "docs"
+        count = len(list(docs_dir.glob("*.md")))
+        words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
+        text = (docs_dir / "README.md").read_text(encoding="utf-8")
+        assert f"{words[count]} files" in text
+
+    def test_no_bare_manuscript_file_paths_in_root_docs(self) -> None:
+        stale = re.compile(
+            r"(?<!docs/)manuscript/"
+            r"(?:0[0-9]_[a-z_]+\.md|config\.yaml(?:\.example)?|AGENTS\.md|SYNTAX\.md|"
+            r"layer_contract\.yaml|MANUSCRIPT_STATUS\.md|preamble\.md)"
+        )
+        checked = (
+            "TODO.md",
+            "AGENTS.md",
+            "STANDALONE.md",
+            "tests/AGENTS.md",
+            "tests/README.md",
+            ".agents/skills/the-spy-who-loved-me/SKILL.md",
+        )
+        hits = []
+        for rel in checked:
+            for number, line in enumerate(
+                (PACKAGE_ROOT / rel).read_text(encoding="utf-8").splitlines(), start=1
+            ):
+                if stale.search(line):
+                    hits.append(f"{rel}:{number}")
+        assert not hits, f"stale pre-migration manuscript paths: {hits}"
+
+    def test_experiment_plan_does_not_claim_a_seal_predicate(self) -> None:
+        plan = yaml.safe_load((PACKAGE_ROOT / "experiment_plan.yaml").read_text())
+        capture = next(c for c in plan["conditions"] if c["name"] == "liparus_capture")
+        assert "not modelled" in capture["description"]
+
+
 class TestNoFabricatedPublicationIdentity:
     """No document may assert a publication location this package lacks.
 

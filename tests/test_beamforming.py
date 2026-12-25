@@ -158,6 +158,17 @@ class TestCRB:
         with pytest.raises(ValueError):
             cramer_rao_bearing_std_deg(8, 0.5, 10.0, math.pi / 2.0)
 
+    def test_invalid_snr_rejected(self) -> None:
+        """Extreme or non-finite SNR must not leak a ZeroDivisionError."""
+        with pytest.raises(ValueError):
+            cramer_rao_bearing_std_deg(8, 0.5, -4000.0, 0.0)
+        with pytest.raises(ValueError):
+            cramer_rao_bearing_std_deg(8, 0.5, float("nan"), 0.0)
+        with pytest.raises(ValueError):
+            cramer_rao_bearing_std_deg(8, 0.5, float("inf"), 0.0)
+        with pytest.raises(ValueError):
+            cramer_rao_bearing_std_deg(8, 0.5, 4000.0, 0.0)
+
 
 class TestScanGridQuantisation:
     """The peak search is grid-limited; pin that on *off-grid* bearings.

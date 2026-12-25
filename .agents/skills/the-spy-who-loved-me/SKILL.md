@@ -24,8 +24,8 @@ the package.
 - Working inside `the_spy_who_loved_me` — running the mission CLI, editing a
   domain module, regenerating figures or manuscript tokens.
 - Checking that the package's contracts still hold: the layer contract
-  (`manuscript/layer_contract.yaml`), the no-mock rule, determinism, and the
-  live manuscript-token cross-reference.
+  (`docs/manuscript/layer_contract.yaml`), the no-mock rule, determinism, and
+  the live manuscript-token cross-reference.
 
 ## Quick Reference
 
@@ -53,7 +53,7 @@ failure.
   the module-level `GADGETS` registry must not change shape.
 - **Only `mission.py` may import `bond_api`.** Nothing anywhere imports the
   template `infrastructure` package. `tests/test_repo_contracts.py` enforces
-  both against `manuscript/layer_contract.yaml`.
+  both against `docs/manuscript/layer_contract.yaml`.
 - **No mock framework.** Real data, real computation, fixed seeds.
 - **No number is typed into prose.** Every manuscript figure flows from
   `scenario.run_canonical()` through `manuscript_variables.generate_variables()`
@@ -62,7 +62,7 @@ failure.
 - **Know which reported numbers are schedules, not results.** The capture
   `total_time_s` is a sum of declared per-phase constants and carries no
   information about the submarine or the bay — see `tanker_capture` and
-  `manuscript/03_results.md`.
+  `docs/manuscript/03_results.md`.
 
 ## Cross-refs
 

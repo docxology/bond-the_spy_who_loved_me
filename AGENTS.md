@@ -30,7 +30,7 @@ remote is this package's own repository
 | `src/the_spy_who_loved_me/beamforming.py` | Pure domain core — ULA beamforming + bearing estimation. Standalone. |
 | `src/the_spy_who_loved_me/hull_forensics.py` | Pure domain core — pressure-hull collapse + ballast analysis. Standalone. |
 | `src/the_spy_who_loved_me/scenario.py` | Canonical single source of truth consumed by `mission` and `manuscript_variables`. |
-| `src/the_spy_who_loved_me/manuscript_variables.py` | `{{TOKEN}}` hydration from `manuscript/config.yaml` + live domain-metric runs. |
+| `src/the_spy_who_loved_me/manuscript_variables.py` | `{{TOKEN}}` hydration from `docs/manuscript/config.yaml` + live domain-metric runs. |
 | `src/the_spy_who_loved_me/mission.py` | Thin `bond_api` adapter: `MissionProvider` implementation + `GadgetRegistry` registration. |
 | `scripts/` | Thin orchestrators (CLIs + manuscript/figure generation). |
 
@@ -98,7 +98,7 @@ file.
   range-independent (no ray tracing, no profile, no boundary interaction);
   the tracker assumes an ideal constant-velocity target and exactly known
   ownship; the hull is an unstiffened long cylinder with no ring
-  stiffening, end caps, or out-of-roundness. `manuscript/
+  stiffening, end caps, or out-of-roundness. `docs/manuscript/
   07_scope_and_related_work.md` enumerates the boundaries.
 
 ## Mission protocol

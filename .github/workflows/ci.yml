@@ -15,23 +15,26 @@ jobs:
         working-directory: bond-the_spy_who_loved_me
     steps:
       - name: Check out this package
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: bond-the_spy_who_loved_me
 
       - name: Check out the frozen bond_api protocol
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: docxology/bond-api
+          # Pinned to the protocol revision this package was verified against.
+          # Bump deliberately and re-run the suite when bond-api changes.
+          ref: a9fc54dfdf6b9c700fbbd1441435d5e16111bebe
           path: bond-api
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           enable-cache: true
 
@@ -54,3 +57,15 @@ jobs:
 
       - name: Hydrate manuscript variables
         run: uv run python scripts/z_generate_manuscript_variables.py
+
+      - name: Render manuscript smoke test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc pandoc-crossref texlive-xetex texlive-latex-extra texlive-fonts-recommended
+          cd docs/manuscript
+          pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
+            --metadata-file=config.yaml \
+            --filter pandoc-crossref --citeproc --bibliography=references.bib \
+            --include-in-header=preamble.md \
+            [0-9][0-9]_*.md -o /tmp/liparus-working-draft.pdf

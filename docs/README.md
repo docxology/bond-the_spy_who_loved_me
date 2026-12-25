@@ -5,7 +5,7 @@ for *The Spy Who Loved Me* (1977) under mission codename **LIPARUS**.
 
 This directory holds the operational rulebook: what the package is, how it
 is built, how an agent should work inside it, and why the tests are shaped
-the way they are. It is a small, complete set — five files, no stubs, and no
+the way they are. It is a small, complete set — six files, no stubs, and no
 index entries for documents that do not exist.
 
 ## Contents
@@ -17,6 +17,7 @@ index entries for documents that do not exist.
 | [`agent_instructions.md`](agent_instructions.md) | The concrete operational rules — the seven hard constraints and the editing workflow, stated as instructions rather than description | Before your first edit |
 | [`architecture.md`](architecture.md) | Module-by-module architecture of `src/`: what each module computes, how they compose, and how `mission.py` implements the frozen `bond_api` `MissionProvider` | Before adding or moving a module |
 | [`testing_philosophy.md`](testing_philosophy.md) | The no-mock / real-data / determinism doctrine as it applies here, plus what each test file actually pins | Before writing or changing a test |
+| [`package-maintenance.md`](package-maintenance.md) | Package version, Python selection, dependency provenance, and the metadata/link verification recipe | Before changing dependencies or release metadata |
 
 ## The package in one paragraph
 
@@ -43,9 +44,9 @@ pure core imports the protocol.
 | [`../STANDALONE.md`](../STANDALONE.md) | Running this package outside the BOND suite |
 | [`../src/AGENTS.md`](../src/AGENTS.md), [`../src/STYLE.md`](../src/STYLE.md) | Source-tree conventions |
 | [`../scripts/AGENTS.md`](../scripts/AGENTS.md) | Thin-orchestrator rules for the CLIs |
-| [`manuscript/AGENTS.md`](manuscript/AGENTS.md), [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md) | Manuscript authoring: token protocol, figure labels, citation syntax |
-| [`manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml) | Machine-readable statement of which module may import what |
-| [`manuscript/MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) | Publication boundary and evidence scope of the manuscript |
+| [`docs/manuscript/AGENTS.md`](manuscript/AGENTS.md), [`docs/manuscript/SYNTAX.md`](manuscript/SYNTAX.md) | Manuscript authoring: token protocol, figure labels, citation syntax |
+| [`docs/manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml) | Machine-readable statement of which module may import what |
+| [`docs/manuscript/MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) | Publication boundary and evidence scope of the manuscript |
 
 ## Verification
 

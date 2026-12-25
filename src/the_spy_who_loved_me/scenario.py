@@ -40,6 +40,7 @@ from .sub_tracking import (
 )
 from .tanker_capture import (
     BayConfig,
+    CapturePhase,
     SubmarineSpec,
     classify_clearance,
     simulate_capture,
@@ -51,6 +52,7 @@ __all__ = [
     "SEED",
     "canonical_input_hash",
     "canonical_parameters",
+    "figure_inputs",
     "run_canonical",
 ]
 
@@ -105,6 +107,14 @@ _TMA_GAUSS_NEWTON_ITERS = 200
 # --- Liparus capture (tanker_capture) ---
 _BAY = BayConfig(mouth_width_m=16.0, mouth_height_m=14.0, hold_length_m=140.0, clearance_m=1.5)
 _SUB = SubmarineSpec(length_m=72.0, beam_m=8.0, depth_m=7.0)
+#: Declared nominal per-phase durations. These are assumptions, not derived
+#: timings, but they are canonical scenario inputs: passing them explicitly
+#: keeps a change here visible in both the reported capture time and the
+#: provenance input hash.
+_CAPTURE_PHASE_APPROACH_S = 240.0
+_CAPTURE_PHASE_INGRESS_S = 180.0
+_CAPTURE_PHASE_HATCH_SEAL_S = 90.0
+_CAPTURE_PHASE_SECURE_S = 120.0
 
 # --- Vehicle forensics (vehicle_forensics) ---
 _VEHICLE = VehicleSpec(
@@ -127,6 +137,10 @@ _SONAR_FREQ_HZ = 400.0
 _SOUND_TEMP_C = 10.0
 _SOUND_SALINITY_PSU = 35.0
 _SOUND_DEPTH_M = 0.0
+#: Detection-range solve settings (previously left to the domain defaults).
+_DETECTION_SPREADING = "spherical"
+_DETECTION_MAX_RANGE_M = 200_000.0
+_DETECTION_TOLERANCE_M = 1.0
 
 # --- ULA beamforming (beamforming) ---
 _BEAM_N_ELEMENTS = 8
@@ -147,8 +161,21 @@ _HULL_RADIUS_M = 0.8
 _HULL_THICKNESS_M = 0.02
 _HULL_YIELD_PA = 350.0e6
 _HULL_YOUNG_PA = 200.0e9
+_HULL_POISSON_RATIO = 0.3
 _HULL_OPERATING_DEPTH_M = 40.0
 _HULL_SF_MIN = 1.5
+#: Seawater density used by both the hull-collapse and ballast calculations.
+_WATER_DENSITY_KG_M3 = 1025.0
+
+
+def _capture_phase_durations() -> dict[CapturePhase, float]:
+    """The canonical capture schedule, rebuilt from the scenario constants."""
+    return {
+        CapturePhase.APPROACH: _CAPTURE_PHASE_APPROACH_S,
+        CapturePhase.INGRESS: _CAPTURE_PHASE_INGRESS_S,
+        CapturePhase.HATCH_SEAL: _CAPTURE_PHASE_HATCH_SEAL_S,
+        CapturePhase.SECURE: _CAPTURE_PHASE_SECURE_S,
+    }
 
 
 def canonical_parameters() -> dict[str, Any]:
@@ -210,6 +237,10 @@ def canonical_parameters() -> dict[str, Any]:
         "sub_length_m": _SUB.length_m,
         "sub_beam_m": _SUB.beam_m,
         "sub_depth_m": _SUB.depth_m,
+        "capture_phase_approach_s": _CAPTURE_PHASE_APPROACH_S,
+        "capture_phase_ingress_s": _CAPTURE_PHASE_INGRESS_S,
+        "capture_phase_hatch_seal_s": _CAPTURE_PHASE_HATCH_SEAL_S,
+        "capture_phase_secure_s": _CAPTURE_PHASE_SECURE_S,
         "vehicle_dry_mass_kg": _VEHICLE.dry_mass_kg,
         "vehicle_displacement_m3": _VEHICLE.displacement_m3,
         "vehicle_systems": {
@@ -220,6 +251,9 @@ def canonical_parameters() -> dict[str, Any]:
         "sonar_di_db": _SONAR_BUDGET.di_db,
         "sonar_dt_db": _SONAR_BUDGET.dt_db,
         "sonar_freq_hz": _SONAR_FREQ_HZ,
+        "detection_spreading": _DETECTION_SPREADING,
+        "detection_max_range_m": _DETECTION_MAX_RANGE_M,
+        "detection_tolerance_m": _DETECTION_TOLERANCE_M,
         "sound_temp_c": _SOUND_TEMP_C,
         "sound_salinity_psu": _SOUND_SALINITY_PSU,
         "sound_depth_m": _SOUND_DEPTH_M,
@@ -234,8 +268,63 @@ def canonical_parameters() -> dict[str, Any]:
         "hull_thickness_m": _HULL_THICKNESS_M,
         "hull_yield_pa": _HULL_YIELD_PA,
         "hull_young_pa": _HULL_YOUNG_PA,
+        "hull_poisson_ratio": _HULL_POISSON_RATIO,
         "hull_operating_depth_m": _HULL_OPERATING_DEPTH_M,
         "hull_sf_min": _HULL_SF_MIN,
+        "water_density_kg_m3": _WATER_DENSITY_KG_M3,
+    }
+
+
+def figure_inputs() -> dict[str, Any]:
+    """Canonical inputs consumed by the publication figure generators.
+
+    The figures are part of the reproducible record, so they must read the
+    same scenario constants as :func:`run_canonical` rather than restating
+    them. ``tests/test_figures.py`` binds the two through this accessor.
+    """
+    return {
+        "seed": SEED,
+        "track": {
+            "duration_s": _TRACK_DURATION_S,
+            "dt": _TRACK_DT_S,
+            "target_speed_m_s": _TRACK_SPEED_M_S,
+            "target_course_deg": _TRACK_COURSE_DEG,
+            "bearing_noise_deg": _TRACK_BEARING_NOISE_DEG,
+            "ownship_speed_m_s": _TRACK_OWNSHIP_SPEED_M_S,
+            "maneuver_fraction": _TRACK_MANEUVER_FRACTION,
+            "range0_m": _TRACK_RANGE0_M,
+            "bearing0_deg": _TRACK_BEARING0_DEG,
+            "tma": {
+                "range_bounds_m": (_TMA_RANGE_MIN_M, _TMA_RANGE_MAX_M),
+                "range_step_m": _TMA_RANGE_STEP_M,
+                "speed_bounds_m_s": (_TMA_SPEED_MIN_M_S, _TMA_SPEED_MAX_M_S),
+                "speed_step_m_s": _TMA_SPEED_STEP_M_S,
+                "course_min_deg": _TMA_COURSE_MIN_DEG,
+                "course_max_deg": _TMA_COURSE_MAX_DEG,
+                "course_step_deg": _TMA_COURSE_STEP_DEG,
+                "gauss_newton_iters": _TMA_GAUSS_NEWTON_ITERS,
+            },
+        },
+        "beam": {
+            "true_bearing_deg": _BEAM_TRUE_BEARING_DEG,
+            "d_over_lambda": _BEAM_D_OVER_LAMBDA,
+            "n_elements": _BEAM_N_ELEMENTS,
+            "amplitude": _BEAM_AMPLITUDE,
+            "noise_std": _BEAM_NOISE_STD,
+        },
+        "sonar": {"budget": _SONAR_BUDGET, "freq_hz": _SONAR_FREQ_HZ},
+        "capture": {
+            "bay": _BAY,
+            "submarine": _SUB,
+            "sizes": (
+                (_SUB.length_m, _SUB.beam_m, _SUB.depth_m),
+                (64.0, 6.8, 6.0),
+                (80.0, 10.0, 9.0),
+                (95.0, 12.5, 11.0),
+                (120.0, 16.0, 14.0),
+            ),
+        },
+        "vehicle": _VEHICLE,
     }
 
 
@@ -331,13 +420,19 @@ def run_canonical() -> dict[str, Any]:
     ekf_rms = tracking_rms_error(ekf_hist, track.truth, warmup=ekf_warmup)
 
     # 3. Liparus capture
-    capture = simulate_capture(_SUB, _BAY)
+    capture = simulate_capture(_SUB, _BAY, phase_durations=_capture_phase_durations())
 
     # 4. Vehicle conversion forensics
     forensics = assess_conversion(_VEHICLE)
 
     # 5. Passive sonar equation + propagation
-    sonar = detection_range_m(_SONAR_BUDGET, _SONAR_FREQ_HZ)
+    sonar = detection_range_m(
+        _SONAR_BUDGET,
+        _SONAR_FREQ_HZ,
+        spreading=_DETECTION_SPREADING,
+        max_range_m=_DETECTION_MAX_RANGE_M,
+        tolerance_m=_DETECTION_TOLERANCE_M,
+    )
 
     # 6. ULA beamforming + bearing CRB
     snapshot = array_snapshot(
@@ -353,16 +448,30 @@ def run_canonical() -> dict[str, Any]:
         _BEAM_SCAN_LIMIT_DEG + _BEAM_SCAN_STEP_DEG,
         _BEAM_SCAN_STEP_DEG,
     )
-    beam = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA, scan=scan)
+    beam = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA, scan=scan, interpolate=False)
     beam_refined = estimate_bearing_deg(snapshot, _BEAM_D_OVER_LAMBDA, scan=scan, interpolate=True)
     crb_deg = cramer_rao_bearing_std_deg(
         _BEAM_N_ELEMENTS, _BEAM_D_OVER_LAMBDA, _BEAM_SNR_DB, math.radians(_BEAM_TRUE_BEARING_DEG)
     )
 
     # 7. Pressure hull collapse depth + ballast
-    hull_depth = collapse_depth_m(_HULL_RADIUS_M, _HULL_THICKNESS_M, _HULL_YIELD_PA, _HULL_YOUNG_PA)
+    hull_depth = collapse_depth_m(
+        _HULL_RADIUS_M,
+        _HULL_THICKNESS_M,
+        _HULL_YIELD_PA,
+        _HULL_YOUNG_PA,
+        poisson_ratio=_HULL_POISSON_RATIO,
+        water_density_kg_m3=_WATER_DENSITY_KG_M3,
+    )
     safety_factor = design_safety_factor(hull_depth, _HULL_OPERATING_DEPTH_M)
-    ballast_l = ballast_volume_m3(_VEHICLE.dry_mass_kg, _VEHICLE.displacement_m3) * 1000.0
+    ballast_l = (
+        ballast_volume_m3(
+            _VEHICLE.dry_mass_kg,
+            _VEHICLE.displacement_m3,
+            water_density_kg_m3=_WATER_DENSITY_KG_M3,
+        )
+        * 1000.0
+    )
 
     return {
         # sub_tracking

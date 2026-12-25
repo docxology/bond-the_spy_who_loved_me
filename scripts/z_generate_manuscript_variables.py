@@ -1,6 +1,6 @@
 """LIPARUS manuscript variable hydration (runs LAST: z_ prefix).
 
-Thin wrapper. Computes the ``{{TOKEN}}`` map from ``manuscript/config.yaml``
+Thin wrapper. Computes the ``{{TOKEN}}`` map from ``docs/manuscript/config.yaml``
 plus the deterministic domain-metric runs, writes
 ``output/data/manuscript_variables.json``, renders the concept figures, and
 writes the resolved manuscript tree to ``output/manuscript/``.

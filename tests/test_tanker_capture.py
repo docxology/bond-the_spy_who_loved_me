@@ -174,3 +174,23 @@ class TestSecurePredicateIsGeometryOnly:
         seal = next(p for p in run.phases if p.phase == CapturePhase.HATCH_SEAL)
         assert seal.ok is True
         assert "not modelled" in seal.note
+
+
+class TestPhaseDurationOverrides:
+    """The canonical scenario passes its schedule explicitly."""
+
+    def test_override_changes_the_total(self, bay: BayConfig) -> None:
+        schedule = dict(_PHASE_DURATIONS)
+        schedule[CapturePhase.APPROACH] += 60.0
+        run = simulate_capture(SubmarineSpec(72.0, 8.0, 7.0), bay, phase_durations=schedule)
+        assert run.total_time_s == pytest.approx(sum(schedule.values()))
+
+    def test_missing_or_negative_phase_rejected(self, bay: BayConfig) -> None:
+        incomplete = dict(_PHASE_DURATIONS)
+        incomplete.pop(CapturePhase.SECURE)
+        with pytest.raises(ValueError):
+            simulate_capture(SubmarineSpec(72.0, 8.0, 7.0), bay, phase_durations=incomplete)
+        negative = dict(_PHASE_DURATIONS)
+        negative[CapturePhase.APPROACH] = -1.0
+        with pytest.raises(ValueError):
+            simulate_capture(SubmarineSpec(72.0, 8.0, 7.0), bay, phase_durations=negative)

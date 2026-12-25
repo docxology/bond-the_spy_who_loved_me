@@ -10,7 +10,7 @@ Software*.
 ## Current record
 
 The maintained manuscript source is this directory, `docs/manuscript/`, moved
-from the repository root `manuscript/` on 2026-12-11. At revision
+from the former repository-root `manuscript/` directory on 2026-12-11. At revision
 `d6391f49510c5e8e1c74de0b8f0649073ca80e4a` it holds 17 tracked files: the
 numbered sections `00_abstract.md` through `99_references.md`, `config.yaml`
 (LIPARUS identity and canonical parameters), `references.bib`, `preamble.md`,

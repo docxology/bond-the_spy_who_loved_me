@@ -208,7 +208,14 @@ def cramer_rao_bearing_std_deg(
         raise ValueError("n_elements must be >= 2")
     if d_over_lambda <= 0.0:
         raise ValueError("d_over_lambda must be > 0")
-    snr = 10.0 ** (float(snr_db) / 10.0)
+    if not math.isfinite(snr_db):
+        raise ValueError("snr_db must be finite")
+    try:
+        snr = 10.0 ** (float(snr_db) / 10.0)
+    except OverflowError as exc:
+        raise ValueError("snr_db is too large to define a finite CRB") from exc
+    if snr <= 0.0:
+        raise ValueError("snr_db is too low: resulting SNR is not positive")
     cos_theta = math.cos(theta_rad)
     if abs(cos_theta) < 1e-6:
         raise ValueError("bearing near endfire has unbounded CRB; use |theta| < 90 deg")

@@ -14,10 +14,10 @@ This package **has no release and no deposit**. It has:
 - no release tag.
 
 The only identity it carries is the version in `pyproject.toml`, mirrored in
-`manuscript/config.yaml`, `CITATION.cff`, `codemeta.json`, `.zenodo.json` and
+`docs/manuscript/config.yaml`, `CITATION.cff`, `codemeta.json`, `.zenodo.json` and
 `mission.PACKAGE_VERSION` — and cross-checked across all six by
 `tests/test_repo_contracts.py::TestVersionIsDeclaredOnce`.
-`manuscript/config.yaml` records the same thing in prose: *"The only git remote
+`docs/manuscript/config.yaml` records the same thing in prose: *"The only git remote
 is this package's own repository; no DOI has been minted and no deposit exists.
 Metadata is kept minimal and honest."*
 
@@ -95,7 +95,7 @@ Then, at minimum:
 1. Rename the package directory under `src/` and update `pyproject.toml`
    (`[project] name`), `mission.py` (`FILM`, `CODENAME`, `PACKAGE_VERSION`),
    and every `from the_spy_who_loved_me...` import.
-2. Rewrite `manuscript/config.yaml`, `CITATION.cff`, `codemeta.json`,
+2. Rewrite `docs/manuscript/config.yaml`, `CITATION.cff`, `codemeta.json`,
    `.zenodo.json`, `domain_profile.yaml` and `experiment_plan.yaml` for the
    fork — **including deleting this file's identity claims**, which are about
    *this* tree.
@@ -120,7 +120,7 @@ uv run python scripts/z_generate_manuscript_variables.py
 
 Do not carry any number, figure, or result from this tree into a fork's prose
 until `scripts/z_generate_manuscript_variables.py` has been re-run against the
-fork's own code. Every `{{TOKEN}}` in `manuscript/[0-9]*.md` resolves from a
+fork's own code. Every `{{TOKEN}}` in `docs/manuscript/[0-9]*.md` resolves from a
 live run, so a stale token is a stale claim.
 
 Do not describe a fork as published, archived, or citable by DOI until it

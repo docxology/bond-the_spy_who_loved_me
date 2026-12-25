@@ -9,6 +9,7 @@ regenerable artifacts, so ``output/`` is git-ignored.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -31,6 +32,7 @@ from ..vehicle_forensics import (  # noqa: E402
 __all__ = [
     "PROJECT_ROOT",
     "build_all_figures",
+    "figure_vehicles",
     "plot_bearing_track",
     "plot_capture_feasibility",
     "plot_conversion_readiness",
@@ -261,61 +263,86 @@ def plot_sonar_detection_range(
     return out
 
 
-def build_all_figures() -> dict[str, Path]:
-    """Render the five concept figures and return a path map.
+def figure_vehicles() -> list[VehicleSpec]:
+    """Vehicles rendered in the conversion-readiness figure.
 
-    The tracking, beamforming and sonar figures use canonical seeded
-    scenarios; the capture and readiness figures use representative data.
-    All outputs are deterministic.
+    The canonical Esprit-grade entry is read from the scenario accessor; the
+    two lower grades are explicitly illustrative comparisons.
     """
+    from ..scenario import figure_inputs
+
+    return [
+        VehicleSpec("stock road car", 1000.0, 1.1, {}, plausible_road="mass-production coupe"),
+        VehicleSpec(
+            "amphibious rebuild",
+            1350.0,
+            1.4,
+            {"watertight_seals": True, "underwater_thrust": True},
+        ),
+        figure_inputs()["vehicle"],
+    ]
+
+
+def build_all_figures() -> dict[str, Path]:
+    """Render the five concept figures from the canonical scenario inputs.
+
+    Every parameter is read through
+    :func:`the_spy_who_loved_me.scenario.figure_inputs`, so editing a canonical
+    scenario constant moves the figures with it instead of leaving a second,
+    silently drifting copy of the experiment in this module.
+    """
+    from ..scenario import figure_inputs
     from ..sub_tracking import estimate_tma, simulate_target_track
 
+    inputs = figure_inputs()
+    track_cfg = inputs["track"]
+    tma_cfg = track_cfg["tma"]
     track = simulate_target_track(
-        duration_s=600.0,
-        dt=10.0,
-        target_speed_m_s=25.0,
-        target_course_deg=90.0,
-        bearing_noise_deg=0.5,
-        seed=11,
+        duration_s=track_cfg["duration_s"],
+        dt=track_cfg["dt"],
+        target_speed_m_s=track_cfg["target_speed_m_s"],
+        target_course_deg=track_cfg["target_course_deg"],
+        bearing_noise_deg=track_cfg["bearing_noise_deg"],
+        seed=inputs["seed"],
+        ownship_speed_m_s=track_cfg["ownship_speed_m_s"],
+        maneuver_fraction=track_cfg["maneuver_fraction"],
+        range0_m=track_cfg["range0_m"],
+        bearing0_deg=track_cfg["bearing0_deg"],
     )
-    solution = estimate_tma(track.time_s, track.bearings_rad, track.ownship)
-    beam_snapshot = array_snapshot(0.5235987755982988, 0.5, 8, 1.0, 0.1, 11)
+    solution = estimate_tma(
+        track.time_s,
+        track.bearings_rad,
+        track.ownship,
+        range_bounds_m=tma_cfg["range_bounds_m"],
+        range_step_m=tma_cfg["range_step_m"],
+        speed_bounds_m_s=tma_cfg["speed_bounds_m_s"],
+        speed_step_m_s=tma_cfg["speed_step_m_s"],
+        course_min_deg=tma_cfg["course_min_deg"],
+        course_max_deg=tma_cfg["course_max_deg"],
+        course_step_deg=tma_cfg["course_step_deg"],
+        gauss_newton_iters=tma_cfg["gauss_newton_iters"],
+    )
+    beam_cfg = inputs["beam"]
+    beam_snapshot = array_snapshot(
+        math.radians(beam_cfg["true_bearing_deg"]),
+        beam_cfg["d_over_lambda"],
+        beam_cfg["n_elements"],
+        beam_cfg["amplitude"],
+        beam_cfg["noise_std"],
+        inputs["seed"],
+    )
+    sonar_cfg = inputs["sonar"]
+    capture_cfg = inputs["capture"]
     return {
         "bearing_track": plot_bearing_track(track, solution),
-        "beamforming_response": plot_beamforming_response(beam_snapshot, 0.5, 30.0),
+        "beamforming_response": plot_beamforming_response(
+            beam_snapshot, beam_cfg["d_over_lambda"], beam_cfg["true_bearing_deg"]
+        ),
         "sonar_detection_range": plot_sonar_detection_range(
-            SonarBudget(sl_db=160.0, nl_db=70.0, di_db=20.0, dt_db=10.0), 400.0
+            sonar_cfg["budget"], sonar_cfg["freq_hz"]
         ),
-        "capture_feasibility": plot_capture_feasibility(
-            [(64.0, 6.8, 6.0), (80.0, 10.0, 9.0), (95.0, 12.5, 11.0), (120.0, 16.0, 14.0)],
-            BayConfig(
-                mouth_width_m=16.0, mouth_height_m=14.0, hold_length_m=140.0, clearance_m=1.5
-            ),
-        ),
-        "conversion_readiness": plot_conversion_readiness(
-            [
-                VehicleSpec(
-                    "stock road car", 1000.0, 1.1, {}, plausible_road="mass-production coupe"
-                ),
-                VehicleSpec(
-                    "amphibious rebuild",
-                    1350.0,
-                    1.4,
-                    {"watertight_seals": True, "underwater_thrust": True},
-                ),
-                VehicleSpec(
-                    "Lotus-Esprit-grade submersible",
-                    1800.0,
-                    2.0,
-                    {
-                        "pressure_hull": True,
-                        "watertight_seals": True,
-                        "ballast_system": True,
-                        "air_supply": True,
-                    },
-                ),
-            ]
-        ),
+        "capture_feasibility": plot_capture_feasibility(capture_cfg["sizes"], capture_cfg["bay"]),
+        "conversion_readiness": plot_conversion_readiness(figure_vehicles()),
     }
 
 

@@ -41,13 +41,14 @@ Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
 cd docs/manuscript
 pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
   --metadata-file=config.yaml \
-  --citeproc --bibliography=references.bib \
+  --filter pandoc-crossref --citeproc --bibliography=references.bib \
+  --include-in-header=preamble.md \
   [0-9][0-9]_*.md -o working-draft.pdf
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+Prerequisites: Pandoc with `--citeproc`, `pandoc-crossref`, a XeLaTeX
+installation, plus `config.yaml`, `references.bib`, and `preamble.md` in this
+directory. Output: `docs/manuscript/working-draft.pdf`.
 
 ## Figures
 

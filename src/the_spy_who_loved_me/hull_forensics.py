@@ -53,6 +53,8 @@ def pressure_at_depth_pa(
     """Hydrostatic pressure ``p = rho g h`` (Pa) at ``depth_m``."""
     if depth_m < 0.0:
         raise ValueError("depth_m must be >= 0")
+    if water_density_kg_m3 <= 0.0:
+        raise ValueError("water_density_kg_m3 must be > 0")
     return float(water_density_kg_m3 * GRAVITY_MPS2 * depth_m)
 
 
@@ -88,6 +90,8 @@ def elastic_buckling_pressure_pa(
 
 def yield_pressure_pa(radius_m: float, thickness_m: float, yield_stress_pa: float) -> float:
     """Pressure at which the hoop stress reaches yield (Pa), ``sigma_y t / r``."""
+    if radius_m <= 0.0 or thickness_m <= 0.0:
+        raise ValueError("radius_m and thickness_m must be > 0")
     if yield_stress_pa <= 0.0:
         raise ValueError("yield_stress_pa must be > 0")
     return float(yield_stress_pa * thickness_m / radius_m)
@@ -120,6 +124,8 @@ def collapse_depth_m(
     water_density_kg_m3: float = SEAWATER_DENSITY_KG_M3,
 ) -> float:
     """Depth (m) at which the hull collapses, ``p_collapse / (rho g)``."""
+    if water_density_kg_m3 <= 0.0:
+        raise ValueError("water_density_kg_m3 must be > 0")
     p = collapse_pressure_pa(
         radius_m, thickness_m, yield_stress_pa, young_modulus_pa, poisson_ratio
     )
@@ -157,6 +163,8 @@ def ballast_volume_m3(
         raise ValueError("vehicle_mass_kg must be > 0")
     if displacement_m3 <= 0.0:
         raise ValueError("displacement_m3 must be > 0")
+    if water_density_kg_m3 <= 0.0:
+        raise ValueError("water_density_kg_m3 must be > 0")
     return float((displacement_m3 * water_density_kg_m3 - vehicle_mass_kg) / water_density_kg_m3)
 
 
