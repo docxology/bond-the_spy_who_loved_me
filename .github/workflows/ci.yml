@@ -11,6 +11,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.13"
     defaults:
       run:
         working-directory: bond-the_spy_who_loved_me
