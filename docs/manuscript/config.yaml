@@ -1,61 +1,49 @@
-# The Spy Who Loved Me (1977) — LIPARUS — Special-Agent Mission Software
-# PROJECT BOND film package (standalone handoff tree; repository github.com/docxology/bond-the_spy_who_loved_me).
-# This meta-artifact links the manuscript prose to the deterministic domain
-# core. It is loaded by yaml.safe_load inside manuscript_variables.py
-# (paper section) and consumed by the publishing metadata beneath.
-
 paper:
-  # RASP Standard: title must be descriptive and objective.
-  title: "The Spy Who Loved Me: LIPARUS — Special-Agent Mission Software"
-  subtitle: "Passive Acoustic Detection, Bearing-Only Tracking, ULA Beamforming, Liparus-Class Tanker Capture, and Submersible Hull and Vehicle Forensics"
-  version: "0.1.0"
-  date: "2026-08-04"
-
+  title: 'The Spy Who Loved Me: LIPARUS — Special-Agent Mission Software'
+  subtitle: Passive Acoustic Detection, Bearing-Only Tracking, ULA Beamforming, Liparus-Class
+    Tanker Capture, and Submersible Hull and Vehicle Forensics
+  version: 0.1.0
+  date: '2026-08-04'
 authors:
-  - name: "Daniel Ari Friedman"
-    orcid: "0000-0001-6232-9096"
-    email: "daniel@activeinference.institute"
-    affiliation: "Active Inference Institute"
-    corresponding: true
-
+- name: Daniel Ari Friedman
+  orcid: 0000-0001-6232-9096
+  email: daniel@activeinference.institute
+  affiliation: Active Inference Institute
+  corresponding: true
 publication:
-  # The only git remote is this package's own repository (`origin`, branch `main`).
-  # No DOI has been minted and no deposit exists, so none is declared. Metadata
-  # is kept minimal and honest.
-  journal: "Active Inference Institute — PROJECT BOND LIPARUS"
-  year: "2026"
-
+  journal: Active Inference Institute — PROJECT BOND LIPARUS
+  year: '2026'
+  github_repository: docxology/bond-the_spy_who_loved_me
+  repository_url: https://github.com/docxology/bond-the_spy_who_loved_me
 keywords:
-  - "passive acoustic detection"
-  - "bearing-only target motion analysis"
-  - "extended Kalman filter"
-  - "passive sonar equation"
-  - "underwater acoustic propagation"
-  - "uniform linear array beamforming"
-  - "Cramer-Rao bound"
-  - "Liparus-class tanker capture"
-  - "submersible vehicle forensics"
-  - "pressure-hull collapse depth"
-  - "deterministic simulation"
-
+- passive acoustic detection
+- bearing-only target motion analysis
+- extended Kalman filter
+- passive sonar equation
+- underwater acoustic propagation
+- uniform linear array beamforming
+- Cramer-Rao bound
+- Liparus-class tanker capture
+- submersible vehicle forensics
+- pressure-hull collapse depth
+- deterministic simulation
 metadata:
-  license: "MIT"
-  language: "en"
-
-# The LIPARUS mission identity declared by the MissionProvider.
+  license: MIT
+  language: en
 mission:
-  codename: "LIPARUS"
-  film: "The Spy Who Loved Me (1977)"
-  phases: ["brief", "recon", "plan", "execute", "debrief"]
-  package_version: "0.1.0"
+  codename: LIPARUS
+  film: The Spy Who Loved Me (1977)
+  phases:
+  - brief
+  - recon
+  - plan
+  - execute
+  - debrief
+  package_version: 0.1.0
   seed: 11
-
-# Zero tolerance for test failure (guardrail).
 testing:
   max_test_failures: 0
   max_project_test_failures: 0
-
-# Rendering toggles; kept minimal for the local manuscript.
 render:
   formats:
     pdf: true
@@ -63,3 +51,14 @@ render:
     slides: false
     docx: false
     epub: false
+files:
+- 00_abstract.md
+- 01_introduction.md
+- 02_methodology.md
+- 03_results.md
+- 04_conclusion.md
+- 05_experimental_setup.md
+- 06_reproducibility.md
+- 07_scope_and_related_work.md
+- 99_references.md
+- preamble.md
