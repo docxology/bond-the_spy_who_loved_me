@@ -34,7 +34,7 @@ answer (here the tighter of the two), while the filter is what a real receiver
 could produce in real time as the bearings arrive. @fig:bearing_track overlays
 the true trajectory, the TMA estimate, and the maneuvering ownship path.
 
-![Passive bearing-only tracking: true track vs TMA estimate and ownship path.](../figures/bearing_track.png){#fig:bearing_track}
+![Passive bearing-only tracking: true track vs TMA estimate and ownship path.](../../output/figures/bearing_track.png){#fig:bearing_track}
 
 ## Passive sonar equation
 
@@ -46,7 +46,7 @@ tone.
 @fig:sonar_detection_range shows how the solved range grows with the
 contact's source level.
 
-![Passive sonar detection range vs source level.](../figures/sonar_detection_range.png){#fig:sonar_detection_range}
+![Passive sonar detection range vs source level.](../../output/figures/sonar_detection_range.png){#fig:sonar_detection_range}
 
 ## Beamforming
 
@@ -84,7 +84,7 @@ show the refinement strictly beating the grid where the grid is genuinely
 limited. @fig:beamforming_response shows the beamformer power response with
 the true and estimated bearings marked.
 
-![ULA beamformer response vs bearing.](../figures/beamforming_response.png){#fig:beamforming_response}
+![ULA beamformer response vs bearing.](../../output/figures/beamforming_response.png){#fig:beamforming_response}
 
 ## Liparus capture
 
@@ -113,7 +113,7 @@ seal-integrity quantity is modelled anywhere in the package. The feasibility
 verdict is therefore pure geometry: mouth clearance at ingress, hold-length
 clearance at secure.
 
-![Liparus dock-mouth feasibility by submarine size.](../figures/capture_feasibility.png){#fig:capture_feasibility}
+![Liparus dock-mouth feasibility by submarine size.](../../output/figures/capture_feasibility.png){#fig:capture_feasibility}
 
 ## Vehicle conversion forensics
 
@@ -127,7 +127,7 @@ only at 85 metres (safety factor
 2.13, feasibility yes), and reaching neutral
 buoyancy calls for 244 L of ballast water.
 
-![Submersible conversion readiness by requirement.](../figures/conversion_readiness.png){#fig:conversion_readiness}
+![Submersible conversion readiness by requirement.](../../output/figures/conversion_readiness.png){#fig:conversion_readiness}
 
 ## Mission outcome
 

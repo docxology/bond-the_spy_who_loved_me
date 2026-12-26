@@ -358,7 +358,7 @@ class TestStaleDocs:
     def test_docs_index_file_count_matches_the_directory(self) -> None:
         docs_dir = PACKAGE_ROOT / "docs"
         count = len(list(docs_dir.glob("*.md")))
-        words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
+        words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
         text = (docs_dir / "README.md").read_text(encoding="utf-8")
         assert f"{words[count]} files" in text
 
