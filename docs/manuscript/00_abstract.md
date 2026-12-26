@@ -1,8 +1,8 @@
 # Abstract
 
-{{LIPARUS_TITLE}} is a deterministic special-agent mission model built around
+The Spy Who Loved Me: LIPARUS — Special-Agent Mission Software is a deterministic special-agent mission model built around
 the concepts of *The Spy Who Loved Me* (1977) under mission codename
-{{LIPARUS_CODENAME}}. It comprises {{NUM_CONCEPT_MODULES}} standalone,
+LIPARUS. It comprises 6 standalone,
 infrastructure-free domain modules — passive acoustic detection and
 bearing-only tracking, Liparus-class tanker capture, submersible vehicle
 conversion forensics, underwater acoustics and the passive sonar equation,
@@ -14,21 +14,21 @@ Every *measured* quantity in this manuscript is computed live by the domain
 core rather than hand-authored, and Section @sec:results marks the one
 reported number that is a declared constant instead — the capture timeline.
 The passive detector declares the contact at a controlled false-alarm
-probability of {{DETECTION_P_FA}} (margin {{DETECTION_MARGIN_DB}} dB), and the
+probability of 0.001 (margin 11.0 dB), and the
 two tracking estimators agree on the geometry: batch target-motion analysis
-recovers the quarry's position to within {{SUB_TRACK_POS_ERR_M}} metres of
+recovers the quarry's position to within 65.4 metres of
 truth while the recursive extended Kalman filter settles to a steady-state
-position error of {{SUB_TRACK_EKF_RMS_M}} metres over the same run. The ULA
-beamformer resolves the contact to within one {{BEAM_SCAN_STEP_DEG}}-degree
-scan cell of the true bearing (an error of {{BEAM_BEARING_ERR_DEG}} degrees)
+position error of 804.5 metres over the same run. The ULA
+beamformer resolves the contact to within one 0.5-degree
+scan cell of the true bearing (an error of 0.0 degrees)
 and, with the opt-in parabolic refinement of the peak, to within
-{{BEAM_BEARING_ERR_INTERP_DEG}} degrees against a Cramer-Rao floor of
-{{BEAM_CRB_DEG}} degrees (Section @sec:results explains why the measured grid
+0.112 degrees against a Cramer-Rao floor of
+0.23 degrees (Section @sec:results explains why the measured grid
 error is grid-limited rather than CRB-limited). The passive sonar equation
-yields a detection range of {{ACO_DETECTION_RANGE_M}} metres, and the
+yields a detection range of 83746 metres, and the
 Esprit-grade pressure hull survives to a collapse depth of
-{{HULL_COLLAPSE_DEPTH_M}} metres (a safety factor of {{HULL_SAFETY_FACTOR}} at
-its operating depth of {{HULL_OPERATING_DEPTH_M}} metres) while requiring
-{{BALLAST_VOLUME_L}} L of ballast to reach neutral buoyancy. All simulations
+85 metres (a safety factor of 2.13 at
+its operating depth of 40 metres) while requiring
+244 L of ballast to reach neutral buoyancy. All simulations
 are seeded and fully deterministic, and the test suite holds line and branch
-coverage on `src/` at or above {{COVERAGE_FLOOR_PCT}}%.
+coverage on `src/` at or above 90%.

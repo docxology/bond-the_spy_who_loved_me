@@ -22,7 +22,7 @@ LIPARUS is reproducible by construction.
   section consumed it.)
 * **Seeding**: the tracking scenario is driven by a fixed seed and the
   mission provider carries that same `seed` in its `Provenance`, alongside
-  the package version ({{LIPARUS_VERSION}}) and an input hash.
+  the package version (0.1.0) and an input hash.
 * **Input hash**: the `Provenance.input_hash` is a SHA-256 over a stable
   serialisation of the canonical parameter set
   (`scenario.canonical_input_hash`), so editing any canonical input changes

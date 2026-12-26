@@ -5,7 +5,7 @@ for *The Spy Who Loved Me* (1977) under mission codename **LIPARUS**.
 
 This directory holds the operational rulebook: what the package is, how it
 is built, how an agent should work inside it, and why the tests are shaped
-the way they are. It is a small, complete set — six files, no stubs, and no
+the way they are. It is a small, complete set — nine files, no stubs, and no
 index entries for documents that do not exist.
 
 ## Contents

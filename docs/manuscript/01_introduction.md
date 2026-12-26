@@ -8,9 +8,9 @@ kind of engineering reasoning that a special-agent mission plan needs: detect
 the unseen contact, reason about capture geometry, and verify that a vehicle
 can actually survive underwater.
 
-This package — mission codename {{LIPARUS_CODENAME}} — realises those
+This package — mission codename LIPARUS — realises those
 capabilities as deterministic, testable software across
-{{NUM_CONCEPT_MODULES}} concept modules. It is one package in the
+6 concept modules. It is one package in the
 PROJECT BOND suite, a set of film-themed mission packages made compatible by
 the frozen `bond_api` mission protocol. The domain core is deliberately
 independent of that protocol: the pure modules in

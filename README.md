@@ -147,3 +147,8 @@ than a package failure; re-run with the sandbox disabled.
 | [`STANDALONE.md`](STANDALONE.md) | Running this package outside the BOND suite |
 | [`docs/README.md`](docs/README.md) | Agent instructions, module-by-module architecture, testing doctrine |
 | [`docs/manuscript/`](docs/manuscript/) | Manuscript sources, token protocol, figure registry |
+
+## Repository compliance pointers
+
+- License: [LICENSE](LICENSE) (MIT or as declared in the repository).
+- Citation: [CITATION.cff](CITATION.cff) and the documentation in [docs/README.md](docs/README.md).

@@ -106,7 +106,7 @@ code, prose and test names. Following Urick [@urick_principles_1983], the
 array-output SNR is ``SL - TL - (NL - DI)`` — larger than the signal excess
 by exactly the detection threshold ``DT``, and available as
 `signal_to_noise_ratio_db`. With the canonical budget the difference is
-{{ACO_DETECTION_THRESHOLD_DB}} dB, so calling the figure of merit an SNR
+10 dB, so calling the figure of merit an SNR
 overstates the margin by that much.
 
 ## Uniform-linear-array beamforming
