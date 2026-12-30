@@ -334,6 +334,12 @@ class TestManuscriptFigureLinks:
 class TestManuscriptRenderRecipe:
     """The documented render command must be the one that actually works."""
 
+    def test_pdf_uses_hydrated_sections_and_figure_paths(self) -> None:
+        for path in ("docs/manuscript/README.md", ".github/workflows/ci.yml"):
+            recipe = (PACKAGE_ROOT / path).read_text(encoding="utf-8")
+            assert "--resource-path=../../output/manuscript:." in recipe
+            assert "../../output/manuscript/[0-9][0-9]_*.md" in recipe
+
     def test_readme_pins_crossref_and_preamble(self) -> None:
         readme = (PACKAGE_ROOT / "docs" / "manuscript" / "README.md").read_text(encoding="utf-8")
         assert "--filter pandoc-crossref" in readme

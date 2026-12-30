@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from the_spy_who_loved_me.acoustics import thorp_absorption
 from the_spy_who_loved_me.manuscript_variables import (
     PACKAGE_ROOT,
     _canonical_metrics,
@@ -83,6 +84,18 @@ class TestCrossReference:
 
 
 class TestResolveTree:
+    def test_acoustic_values_follow_the_canonical_run(self, tmp_path: Path) -> None:
+        metrics = run_canonical()
+        coefficient = thorp_absorption(metrics["aco_freq_hz"])
+        assert metrics["aco_absorption_db_km"] == round(coefficient, 4)
+        absorption = f"{coefficient:.4f} dB/km"
+        distance = f"{metrics['aco_detection_range_m']:.0f} metres"
+        out, _ = resolve_manuscript_tree(generate_variables(), output_dir=tmp_path)
+        abstract = (out / "00_abstract.md").read_text(encoding="utf-8")
+        results = (out / "03_results.md").read_text(encoding="utf-8")
+        assert absorption in results
+        assert distance in abstract and distance in results
+
     def test_resolves_to_output(self, tmp_path: Path) -> None:
         variables = generate_variables()
         out_dir, resolved = resolve_manuscript_tree(variables, output_dir=tmp_path / "ms")

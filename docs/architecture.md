@@ -41,9 +41,10 @@ no concept module imports `mission.py`; no module anywhere imports
 ### The six concept modules
 
 **`acoustics.py`** — the medium. `thorp_absorption` gives the Thorp (1967)
-seawater absorption coefficient in dB/km; `transmission_loss` adds geometric
-spreading to it as `TL(r) = n*10*log10(r) + alpha*r`, with `n = 2` spherical
-or `1` cylindrical; `sound_speed_m_s` is Mackenzie's (1981) nine-term
+seawater absorption coefficient in dB/km by converting from dB per kiloyard.
+For `r` in metres, `transmission_loss` adds spreading and absorption as
+`TL(r) = n*10*log10(r) + alpha*r/1000`, with `n = 2` for spherical spreading
+or `1` for cylindrical spreading. `sound_speed_m_s` is Mackenzie's (1981) nine-term
 equation in temperature, salinity and depth. `figure_of_merit_db` computes
 `FOM = SL - (NL - DI) - DT` and `passive_sonar_equation` subtracts the
 transmission loss from it to give the **signal excess** — not the SNR, which

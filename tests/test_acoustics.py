@@ -20,9 +20,20 @@ from the_spy_who_loved_me.acoustics import (
 
 
 class TestThorp:
+    @pytest.mark.parametrize(
+        ("freq_hz", "loss_per_kyd"),
+        [
+            (0.0, 0.003),
+            (1000.0, 0.053275 + 40.0 / 4101.0),
+            (10000.0, 10.0 / 101.0 + 4000.0 / 4200.0 + 0.0305),
+        ],
+    )
+    def test_per_kilometre_coefficient(self, freq_hz: float, loss_per_kyd: float) -> None:
+        # A kiloyard is exactly 914.4 metres.
+        assert thorp_absorption(freq_hz) * 0.9144 == pytest.approx(loss_per_kyd)
+
     def test_known_values(self) -> None:
-        # Absorption grows with frequency; near DC it is ~0.003 dB/km.
-        assert thorp_absorption(0.0) == pytest.approx(0.003, abs=1e-6)
+        # Absorption grows with frequency.
         assert thorp_absorption(1000.0) > thorp_absorption(100.0)
         assert thorp_absorption(10000.0) > thorp_absorption(1000.0)
 
@@ -39,8 +50,12 @@ class TestSoundSpeed:
 
 
 class TestTransmissionLoss:
+    def test_one_kiloyard_applies_the_unit_conversion_once(self) -> None:
+        loss = transmission_loss(914.4, 1000.0)
+        assert loss - 20.0 * math.log10(914.4) == pytest.approx(0.053275 + 40.0 / 4101.0)
+
     def test_spherical_vs_cylindrical(self) -> None:
-        # Spherical spreading is 10 dB/km stronger at 1 km.
+        # At the same range the absorption terms cancel.
         r = 1000.0
         assert transmission_loss(r, 100.0, "spherical") > transmission_loss(r, 100.0, "cylindrical")
         # At 1 m, loss is ~0 (spreading is 0; only a trace of absorption).

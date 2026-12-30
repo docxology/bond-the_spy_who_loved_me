@@ -25,7 +25,7 @@ and, with the opt-in parabolic refinement of the peak, to within
 0.112 degrees against a Cramer-Rao floor of
 0.23 degrees (Section @sec:results explains why the measured grid
 error is grid-limited rather than CRB-limited). The passive sonar equation
-yields a detection range of 83746 metres, and the
+yields a detection range of {{ACO_DETECTION_RANGE_M}} metres, and the
 Esprit-grade pressure hull survives to a collapse depth of
 85 metres (a safety factor of 2.13 at
 its operating depth of 40 metres) while requiring

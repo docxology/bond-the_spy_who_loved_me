@@ -6,6 +6,11 @@ All notable changes to `compliance-bond-the_spy_who_loved_me` are documented her
 
 ## [Unreleased]
 
+### Fixed
+
+- Convert Thorp absorption from dB per kiloyard to dB/km before applying
+  kilometre distances. Render the affected results from the canonical run.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

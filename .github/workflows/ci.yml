@@ -82,4 +82,5 @@ jobs:
             --metadata-file=config.yaml \
             --filter pandoc-crossref --citeproc --bibliography=references.bib \
             --include-in-header=preamble.md \
-            [0-9][0-9]_*.md -o /tmp/liparus-working-draft.pdf
+            --resource-path=../../output/manuscript:. \
+            ../../output/manuscript/[0-9][0-9]_*.md -o /tmp/liparus-working-draft.pdf
