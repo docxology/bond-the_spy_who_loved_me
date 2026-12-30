@@ -39,10 +39,9 @@ the true trajectory, the TMA estimate, and the maneuvering ownship path.
 ## Passive sonar equation
 
 Against the canonical budget the passive sonar equation returns a detection
-range of 83746 metres (figure of merit 100 dB)
-in a channel whose sound speed is 1490 m/s and whose
-absorption is 0.0184 dB/km at the 400 Hz scan
-tone.
+range of {{ACO_DETECTION_RANGE_M}} metres (figure of merit {{ACO_FOM_DB}} dB)
+in a channel whose sound speed is {{ACO_SOUND_SPEED_M_S}} m/s and whose
+absorption is {{ACO_ABSORPTION_DB_KM}} dB/km at the {{ACO_FREQ_HZ}} Hz scan tone.
 @fig:sonar_detection_range shows how the solved range grows with the
 contact's source level.
 

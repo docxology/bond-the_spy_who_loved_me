@@ -35,15 +35,18 @@ numbered sections exists in `generate_variables()`.
 
 ## Render
 
-Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+Run the hydrator from the repository root before rendering. Pandoc reads
+the resolved sections and uses their directory to find the generated figures.
 
 ```bash
+uv run python scripts/z_generate_manuscript_variables.py
 cd docs/manuscript
 pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
   --metadata-file=config.yaml \
   --filter pandoc-crossref --citeproc --bibliography=references.bib \
   --include-in-header=preamble.md \
-  [0-9][0-9]_*.md -o working-draft.pdf
+  --resource-path=../../output/manuscript:. \
+  ../../output/manuscript/[0-9][0-9]_*.md -o working-draft.pdf
 ```
 
 Prerequisites: Pandoc with `--citeproc`, `pandoc-crossref`, a XeLaTeX

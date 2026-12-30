@@ -8,7 +8,8 @@ models those physics with real, textbook formulas, all deterministic:
 * :func:`thorp_absorption` — Thorp's (1967) low-frequency seawater
   absorption coefficient in dB/km as a function of frequency.
 * :func:`transmission_loss` — geometric spreading (spherical or
-  cylindrical) plus absorption, ``TL(r) = n*10*log10(r) + alpha*r``.
+  cylindrical) plus absorption, ``TL(r) = n*10*log10(r) + alpha*r/1000``
+  for range in metres and absorption in dB/km.
 * :func:`passive_sonar_equation` — the passive sonar equation in its
   *signal-excess* form ``SE = SL - TL - (NL - DI) - DT``, the standard
   detection budget. Note the ``- DT``: signal excess is the margin over the
@@ -44,10 +45,11 @@ __all__ = [
 def thorp_absorption(freq_hz: float) -> float:
     """Thorp (1967) seawater absorption in dB/km at ``freq_hz``.
 
-    The classic low-frequency expression (with frequency ``f`` in kHz):
+    With frequency ``f`` in kHz, the following coefficients give dB per
+    kiloyard. Divide by the length of a kiloyard in kilometres to get dB/km.
 
     .. math::
-        \\alpha = \\frac{0.1 f^2}{1+f^2} + \\frac{40 f^2}{4100+f^2}
+        \\alpha_{\\mathrm{kyd}} = \\frac{0.1 f^2}{1+f^2} + \\frac{40 f^2}{4100+f^2}
                   + 2.75\\times10^{-4} f^2 + 0.003
 
     Valid and smooth over the sonar band (tens of Hz to tens of kHz).
@@ -55,9 +57,10 @@ def thorp_absorption(freq_hz: float) -> float:
     if freq_hz < 0.0:
         raise ValueError("freq_hz must be >= 0")
     f = freq_hz / 1000.0
-    return float(
+    db_per_kyd = (
         0.1 * f * f / (1.0 + f * f) + 40.0 * f * f / (4100.0 + f * f) + 2.75e-4 * f * f + 0.003
     )
+    return float(db_per_kyd / 0.9144)
 
 
 def sound_speed_m_s(temperature_c: float, salinity_psu: float, depth_m: float) -> float:
@@ -98,7 +101,7 @@ def _spreading_loss_db(range_m: float, spreading: str) -> float:
 
 
 def transmission_loss(range_m: float, freq_hz: float, spreading: str = "spherical") -> float:
-    """Propagation loss ``TL(r) = n*10*log10(r) + alpha*r`` (dB).
+    """Propagation loss ``TL(r) = n*10*log10(r) + alpha*r/1000`` (dB) for ``r`` in metres.
 
     ``n`` is 2 for spherical spreading, 1 for cylindrical. Absorption is
     applied per kilometre via :func:`thorp_absorption`.

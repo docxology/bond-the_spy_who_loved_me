@@ -91,9 +91,10 @@ classify the as-spec vehicle `floats` / `neutral` / `sinks`.
 
 `src/the_spy_who_loved_me/acoustics.py` puts numbers on the *medium* the
 Liparus and its quarry move through. `thorp_absorption` implements the Thorp
-(1967) seawater absorption coefficient, ``transmission_loss`` combines
-geometric spreading with absorption to give ``TL(r) = n*10*log10(r) +
-alpha*r``, and `sound_speed_m_s` implements the Mackenzie (1981) equation.
+(1967) seawater absorption coefficient and converts dB per kiloyard to dB/km.
+For `r` in metres, `transmission_loss` combines geometric spreading with
+absorption as `TL(r) = n*10*log10(r) + alpha*r/1000`.
+`sound_speed_m_s` implements the Mackenzie (1981) equation.
 The passive sonar equation in signal-excess form
 ``SE = SL - TL - (NL - DI) - DT`` (`passive_sonar_equation`) is the detection
 budget, and `detection_range_m` solves for the maximum detectable range by
